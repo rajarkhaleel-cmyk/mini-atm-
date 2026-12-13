@@ -1,0 +1,380 @@
+[Sample console run of MiniATM.asm, captured from a scripted test. "<<CLRSCR>>" marks where Clrscr clears the screen; on Windows the screen simply clears.]
+
+
+<<CLRSCR>>
+==================================================
+              MINI ATM SYSTEM  (COAL)
+  Group: Khaleel Ahmed & Abdullah Khan
+  ATM ID: 00000207
+==================================================
+  Accounts on this ATM:
+    Account 1001   [Active]
+    Account 1002   [Active]
+    Account 1003   [Active]
+==================================================
+
+Enter Account Number (0 to exit): abc
+<Invalid integer>
+>> Invalid input. Please enter digits only.
+
+Enter Account Number (0 to exit): 9999
+>> Account not found. Please try again.
+
+Enter Account Number (0 to exit): 1002
+Enter 4-digit PIN: 1
+>> Wrong PIN. Attempts left: 2
+Enter 4-digit PIN: 2
+>> Wrong PIN. Attempts left: 1
+Enter 4-digit PIN: 3
+>> Too many wrong PINs. Account LOCKED.
+
+Enter Account Number (0 to exit): 1002
+>> This account is LOCKED for this session.
+
+Enter Account Number (0 to exit): 1001
+Enter 4-digit PIN: 1234
+>> Login successful. Welcome, account 1001
+Press any key to continue...
+
+<<CLRSCR>>
+==================================================
+  Logged in: Account 1001
+==================================================
+  1. Balance Inquiry
+  2. Cash Withdrawal
+  3. Cash Deposit
+  4. Change PIN
+  5. Session Summary / Switch Account
+  6. Exit
+==================================================
+Select an option (1-6): 1
+
+Account number : 1001
+Current balance: Rs. 50000
+
+Press any key to continue...
+
+<<CLRSCR>>
+==================================================
+  Logged in: Account 1001
+==================================================
+  1. Balance Inquiry
+  2. Cash Withdrawal
+  3. Cash Deposit
+  4. Change PIN
+  5. Session Summary / Switch Account
+  6. Exit
+==================================================
+Select an option (1-6): 2
+
+Current balance: Rs. 50000
+Enter amount to withdraw (multiple of 500): Rs. 16500
+>> Please collect your cash.
+Notes dispensed:
+   Rs. 5000 x 3 = Rs. 15000
+   Rs. 1000 x 1 = Rs. 1000
+   Rs. 500 x 1 = Rs. 500
+Current balance: Rs. 33500
+
+Press any key to continue...
+
+<<CLRSCR>>
+==================================================
+  Logged in: Account 1001
+==================================================
+  1. Balance Inquiry
+  2. Cash Withdrawal
+  3. Cash Deposit
+  4. Change PIN
+  5. Session Summary / Switch Account
+  6. Exit
+==================================================
+Select an option (1-6): 2
+
+Current balance: Rs. 33500
+Enter amount to withdraw (multiple of 500): Rs. -1
+>> Amount must be greater than zero.
+
+Press any key to continue...
+
+<<CLRSCR>>
+==================================================
+  Logged in: Account 1001
+==================================================
+  1. Balance Inquiry
+  2. Cash Withdrawal
+  3. Cash Deposit
+  4. Change PIN
+  5. Session Summary / Switch Account
+  6. Exit
+==================================================
+Select an option (1-6): 2
+
+Current balance: Rs. 33500
+Enter amount to withdraw (multiple of 500): Rs. 750
+>> Amount must be a multiple of Rs. 500.
+
+Press any key to continue...
+
+<<CLRSCR>>
+==================================================
+  Logged in: Account 1001
+==================================================
+  1. Balance Inquiry
+  2. Cash Withdrawal
+  3. Cash Deposit
+  4. Change PIN
+  5. Session Summary / Switch Account
+  6. Exit
+==================================================
+Select an option (1-6): 2
+
+Current balance: Rs. 33500
+Enter amount to withdraw (multiple of 500): Rs. 60000
+>> Amount exceeds the per-transaction limit of Rs. 50000
+
+Press any key to continue...
+
+<<CLRSCR>>
+==================================================
+  Logged in: Account 1001
+==================================================
+  1. Balance Inquiry
+  2. Cash Withdrawal
+  3. Cash Deposit
+  4. Change PIN
+  5. Session Summary / Switch Account
+  6. Exit
+==================================================
+Select an option (1-6): 2
+
+Current balance: Rs. 33500
+Enter amount to withdraw (multiple of 500): Rs. 40000
+>> Insufficient balance. Transaction cancelled.
+
+Press any key to continue...
+
+<<CLRSCR>>
+==================================================
+  Logged in: Account 1001
+==================================================
+  1. Balance Inquiry
+  2. Cash Withdrawal
+  3. Cash Deposit
+  4. Change PIN
+  5. Session Summary / Switch Account
+  6. Exit
+==================================================
+Select an option (1-6): 3
+
+Current balance: Rs. 33500
+Enter amount to deposit: Rs. 0
+>> Amount must be greater than zero.
+
+Press any key to continue...
+
+<<CLRSCR>>
+==================================================
+  Logged in: Account 1001
+==================================================
+  1. Balance Inquiry
+  2. Cash Withdrawal
+  3. Cash Deposit
+  4. Change PIN
+  5. Session Summary / Switch Account
+  6. Exit
+==================================================
+Select an option (1-6): 3
+
+Current balance: Rs. 33500
+Enter amount to deposit: Rs. 2000
+>> Deposit successful.
+Current balance: Rs. 35500
+
+Press any key to continue...
+
+<<CLRSCR>>
+==================================================
+  Logged in: Account 1001
+==================================================
+  1. Balance Inquiry
+  2. Cash Withdrawal
+  3. Cash Deposit
+  4. Change PIN
+  5. Session Summary / Switch Account
+  6. Exit
+==================================================
+Select an option (1-6): 4
+
+Enter current PIN: 1234
+Enter new 4-digit PIN (1000-9999): 1234
+>> New PIN must be different from the old PIN.
+
+Press any key to continue...
+
+<<CLRSCR>>
+==================================================
+  Logged in: Account 1001
+==================================================
+  1. Balance Inquiry
+  2. Cash Withdrawal
+  3. Cash Deposit
+  4. Change PIN
+  5. Session Summary / Switch Account
+  6. Exit
+==================================================
+Select an option (1-6): 4
+
+Enter current PIN: 1234
+Enter new 4-digit PIN (1000-9999): 5678
+Re-enter new PIN to confirm: 5678
+>> PIN changed successfully.
+
+Press any key to continue...
+
+<<CLRSCR>>
+==================================================
+  Logged in: Account 1001
+==================================================
+  1. Balance Inquiry
+  2. Cash Withdrawal
+  3. Cash Deposit
+  4. Change PIN
+  5. Session Summary / Switch Account
+  6. Exit
+==================================================
+Select an option (1-6): 9
+
+>> Invalid choice. Please press a key from 1 to 6.
+
+Press any key to continue...
+
+<<CLRSCR>>
+==================================================
+  Logged in: Account 1001
+==================================================
+  1. Balance Inquiry
+  2. Cash Withdrawal
+  3. Cash Deposit
+  4. Change PIN
+  5. Session Summary / Switch Account
+  6. Exit
+==================================================
+Select an option (1-6): x
+
+>> Invalid choice. Please press a key from 1 to 6.
+
+Press any key to continue...
+
+<<CLRSCR>>
+==================================================
+  Logged in: Account 1001
+==================================================
+  1. Balance Inquiry
+  2. Cash Withdrawal
+  3. Cash Deposit
+  4. Change PIN
+  5. Session Summary / Switch Account
+  6. Exit
+==================================================
+Select an option (1-6): 5
+
+------------- SESSION SUMMARY -------------
+Transactions this session: 3
+1. Withdrawal  Rs. 16500
+2. Deposit     Rs. 2000
+3. PIN changed
+
+Total deposited : Rs. 2000
+Total withdrawn : Rs. 16500
+Net change      : -Rs. 14500
+Current balance: Rs. 35500
+
+Press L to log out / switch account, any other key to go back: n
+
+<<CLRSCR>>
+==================================================
+  Logged in: Account 1001
+==================================================
+  1. Balance Inquiry
+  2. Cash Withdrawal
+  3. Cash Deposit
+  4. Change PIN
+  5. Session Summary / Switch Account
+  6. Exit
+==================================================
+Select an option (1-6): 5
+
+------------- SESSION SUMMARY -------------
+Transactions this session: 3
+1. Withdrawal  Rs. 16500
+2. Deposit     Rs. 2000
+3. PIN changed
+
+Total deposited : Rs. 2000
+Total withdrawn : Rs. 16500
+Net change      : -Rs. 14500
+Current balance: Rs. 35500
+
+Press L to log out / switch account, any other key to go back: L
+>> Logged out. Card ejected.
+Press any key to continue...
+
+<<CLRSCR>>
+==================================================
+              MINI ATM SYSTEM  (COAL)
+  Group: Khaleel Ahmed & Abdullah Khan
+  ATM ID: 00000207
+==================================================
+  Accounts on this ATM:
+    Account 1001   [Active]
+    Account 1002   [LOCKED]
+    Account 1003   [Active]
+==================================================
+
+Enter Account Number (0 to exit): 1001
+Enter 4-digit PIN: 1234
+>> Wrong PIN. Attempts left: 2
+Enter 4-digit PIN: 5678
+>> Login successful. Welcome, account 1001
+Press any key to continue...
+
+<<CLRSCR>>
+==================================================
+  Logged in: Account 1001
+==================================================
+  1. Balance Inquiry
+  2. Cash Withdrawal
+  3. Cash Deposit
+  4. Change PIN
+  5. Session Summary / Switch Account
+  6. Exit
+==================================================
+Select an option (1-6): 5
+
+------------- SESSION SUMMARY -------------
+Transactions this session: 0
+  (no transactions yet)
+
+Total deposited : Rs. 0
+Total withdrawn : Rs. 0
+Net change      : +Rs. 0
+Current balance: Rs. 35500
+
+Press L to log out / switch account, any other key to go back: n
+
+<<CLRSCR>>
+==================================================
+  Logged in: Account 1001
+==================================================
+  1. Balance Inquiry
+  2. Cash Withdrawal
+  3. Cash Deposit
+  4. Change PIN
+  5. Session Summary / Switch Account
+  6. Exit
+==================================================
+Select an option (1-6): 6
+
+
+Thank you for using Mini ATM. Goodbye!

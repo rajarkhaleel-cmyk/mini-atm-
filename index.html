@@ -1,0 +1,1928 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini ATM System – x86 Assembly (MASM + Irvine32)</title>
+<meta name="description" content="Menu-driven Mini ATM System in 32-bit x86 Assembly for the COAL course, by Khaleel Ahmed and Abdullah Khan.">
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--line:#30363d;--fg:#e6edf3;--mut:#9da7b3;--acc:#3fb950;--acc2:#58a6ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--acc2)}
+header{border-bottom:1px solid var(--line);background:linear-gradient(180deg,#132018,#0d1117)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.hero{padding:56px 20px 40px}
+.tag{display:inline-block;font:600 12px ui-monospace,monospace;color:var(--acc);border:1px solid #2ea04366;border-radius:999px;padding:3px 10px;letter-spacing:.04em}
+h1{font-size:clamp(32px,5vw,48px);margin:14px 0 8px;line-height:1.15}
+.sub{color:var(--mut);font-size:18px;max-width:680px;margin:0}
+.btns{margin-top:24px;display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-block;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid var(--line);color:var(--fg);background:var(--panel)}
+.btn.p{background:#238636;border-color:#2ea043}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:30px;color:var(--mut);font-size:14px}
+.stats b{display:block;color:var(--fg);font-size:22px}
+nav{position:sticky;top:0;z-index:5;background:#0d1117ee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:20px;overflow-x:auto;padding:12px 20px}
+nav a{color:var(--mut);text-decoration:none;font-size:14px;white-space:nowrap}nav a:hover{color:var(--fg)}
+section{padding:44px 0;border-bottom:1px solid var(--line)}
+h2{font-size:26px;margin:0 0 18px}h3{margin-top:28px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:14px 0;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:var(--panel)}
+code{font:13.5px ui-monospace,SFMono-Regular,Consolas,monospace;background:#6e768133;padding:1px 5px;border-radius:5px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;overflow:auto;font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
+pre code{background:none;padding:0}
+.term{background:#010409;max-height:560px}
+.code{max-height:720px}
+.ln{color:#6e7681;user-select:none}.c{color:#8b949e;font-style:italic}.k{color:#ff7b72}.l{color:#d2a8ff}.s{color:#a5d6ff}.d{color:#79c0ff}
+.members{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card b{font-size:18px}.card span{color:var(--mut);font-size:14px;display:block}
+footer{padding:30px 0;color:var(--mut);font-size:14px}
+</style></head><body>
+<header><div class="wrap hero">
+<span class="tag">COAL PROJECT · 32-BIT x86 ASSEMBLY</span>
+<h1>Mini ATM System</h1>
+<p class="sub">A menu-driven ATM in MASM with the Irvine32 library: PIN login with account locking, balance inquiry, withdrawal with note breakdown, deposit, PIN change and a session summary.</p>
+<div class="members">
+<div class="card"><span>Member 1</span><b>Khaleel Ahmed</b><span>Login, PIN, data design</span></div>
+<div class="card"><span>Member 2</span><b>Abdullah Khan</b><span>Menu, cash operations, summary</span></div>
+</div>
+<div class="btns">
+<a class="btn p" href="https://github.com/rajarkhaleel-cmyk/mini-atm-">View on GitHub</a>
+<a class="btn" href="MiniATM.asm" download>Download MiniATM.asm</a>
+<a class="btn" href="#demo">See a sample run</a>
+</div>
+<div class="stats"><div><b>17</b>procedures</div><div><b>1007</b>lines of assembly</div><div><b>6</b>menu options</div><div><b>0</b>FPU / SIMD / Win32 calls</div></div>
+</div></header>
+<nav><div class="wrap"><a href="#overview">Overview</a><a href="#demo">Sample run</a><a href="#concepts">Concept map</a><a href="#source">Source code</a><a href="#git">Git steps</a></div></nav>
+<main class="wrap">
+<section id="overview"><p>A menu-driven ATM simulation written in 32-bit x86 Assembly for the <strong>Computer Organization &amp; Assembly Language (COAL)</strong> course. It runs in the Windows console from Visual Studio using MASM and Kip Irvine's <strong>Irvine32</strong> library.</p>
+<p><strong>Repository:</strong> https://github.com/rajarkhaleel-cmyk/mini-atm-.git</p>
+<h2>Group members</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Member 1</td>
+<td>Khaleel Ahmed</td>
+</tr>
+<tr>
+<td>Member 2</td>
+<td>Abdullah Khan</td>
+</tr>
+</tbody>
+</table>
+<h2>Features</h2>
+<ol>
+<li><strong>Account and PIN authentication</strong></li>
+<li>Three sample accounts stored in <strong>parallel arrays</strong> (account number, PIN, balance, status flag).</li>
+<li>Enter an account number (or <code>0</code> to exit), then a 4-digit PIN.</li>
+<li><strong>3 PIN attempts</strong>; after the third wrong PIN the account is <strong>locked for the session</strong> (its ACTIVE bit is cleared with <code>NOT</code> + <code>AND</code>).</li>
+<li><strong>Main menu</strong>, repeated until exit or log out:</li>
+<li><strong>Balance Inquiry</strong>: shows account number and balance.</li>
+<li><strong>Cash Withdrawal</strong>: amount must be positive, at most Rs. 50,000, a multiple of Rs. 500, and not more than the balance. The balance is reduced with <code>SUB</code>, then the notes dispensed (5000 / 1000 / 500) are worked out with <code>DIV</code> and the remainder in <code>EDX</code>.</li>
+<li><strong>Cash Deposit</strong>: amount must be positive and at most Rs. 100,000; added with <code>ADD</code>, with a carry (overflow) check.</li>
+<li><strong>Change PIN</strong>: current PIN must match; the new PIN must be 4 digits (1000 to 9999), different from the old one, and typed twice.</li>
+<li><strong>Session Summary / Switch Account</strong>: lists every transaction of this session with a loop over two arrays, shows total deposited, total withdrawn and the signed net change, then lets the user press <strong>L</strong> to log out and use another card.</li>
+<li><strong>Exit</strong>: closes the program cleanly.</li>
+<li><strong>Input validation</strong>: non-numeric input, zero or negative amounts, amounts over the limit or the balance, and invalid menu keys are all rejected with a clear message.</li>
+</ol>
+<h3>Demo accounts</h3>
+<table>
+<thead>
+<tr>
+<th>Account No.</th>
+<th>PIN</th>
+<th>Opening balance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1001</td>
+<td>1234</td>
+<td>Rs. 50,000</td>
+</tr>
+<tr>
+<td>1002</td>
+<td>4321</td>
+<td>Rs. 25,000</td>
+</tr>
+<tr>
+<td>1003</td>
+<td>1111</td>
+<td>Rs. 100,000</td>
+</tr>
+</tbody>
+</table>
+<p>Data lives in memory only, so balances and PINs reset every time the program starts.</p>
+<h2>Syllabus concepts used</h2>
+<ul>
+<li>Program structure: <code>INCLUDE Irvine32.inc</code>, <code>.data</code>, <code>.code</code>, <code>PROC</code>/<code>ENDP</code>, <code>END main</code></li>
+<li>Data: <code>BYTE</code>, <code>WORD</code>, <code>DWORD</code>, <code>SDWORD</code>, <code>DUP</code>, uninitialized <code>?</code>, symbolic constants, Little Endian (<code>atmId WORD 0207h</code> is stored as <code>07 02</code>)</li>
+<li>Operators: <code>OFFSET</code>, <code>TYPE</code>, <code>LENGTHOF</code></li>
+<li>Registers: EAX, EBX, ECX, EDX, ESI, EDI (+ AL, AX), flags ZF, CF, SF, OF</li>
+<li>Addressing: direct, indirect <code>[esi]</code>, indexed <code>accBalance[esi]</code>, scaled <code>accNumbers[ebx * TYPE accNumbers]</code>, pointers</li>
+<li>Instructions: <code>MOV</code>, <code>XCHG</code>, <code>ADD</code>, <code>SUB</code>, <code>INC</code>, <code>DEC</code>, <code>NEG</code>, <code>MUL</code>, <code>DIV</code>, <code>SHL</code>, <code>AND</code>, <code>OR</code>, <code>XOR</code>, <code>NOT</code></li>
+<li>Control flow: <code>JMP</code>, <code>LOOP</code>, <code>LOOPNE</code>, <code>JE/JZ</code>, <code>JNE</code>, <code>JG</code>, <code>JL</code>, <code>JLE</code>, <code>JA</code>, <code>JB</code>, <code>JECXZ</code>, <code>JO</code></li>
+<li>Procedures and stack: <code>CALL</code>/<code>RET</code>, <code>PUSH</code>/<code>POP</code> to save and restore registers in every procedure</li>
+<li>Irvine32: <code>Clrscr</code>, <code>WriteString</code>, <code>WriteDec</code>, <code>WriteHex</code>, <code>WriteChar</code>, <code>Crlf</code>, <code>ReadInt</code>, <code>ReadChar</code>, <code>WaitMsg</code></li>
+</ul>
+<p>No FPU, SIMD or Win32 API calls are used. See <strong><a href="#concepts">CONCEPT_MAP.md</a></strong> for exactly where each concept appears.</p>
+<h2>Program structure</h2>
+<table>
+<thead>
+<tr>
+<th>Procedure</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>main</code></td>
+<td>Entry point: banner, login, menu, repeat on account switch</td>
+</tr>
+<tr>
+<td><code>ShowBanner</code></td>
+<td>Title, ATM ID, list of accounts with Active/Locked status</td>
+</tr>
+<tr>
+<td><code>Login</code></td>
+<td>Account number + PIN with 3 attempts and locking</td>
+</tr>
+<tr>
+<td><code>FindAccount</code></td>
+<td>Searches the account array with <code>LOOPNE</code></td>
+</tr>
+<tr>
+<td><code>GetCurOffset</code></td>
+<td>Turns the current account index into a DWORD offset (<code>SHL 2</code>)</td>
+</tr>
+<tr>
+<td><code>ResetSession</code></td>
+<td>Clears the session log and totals</td>
+</tr>
+<tr>
+<td><code>ShowMenu</code> / <code>MenuLoop</code></td>
+<td>Prints the menu, reads a key, dispatches</td>
+</tr>
+<tr>
+<td><code>ShowBalance</code> / <code>BalanceInquiry</code></td>
+<td>Option 1</td>
+</tr>
+<tr>
+<td><code>Withdraw</code> / <code>ShowDenominations</code></td>
+<td>Option 2</td>
+</tr>
+<tr>
+<td><code>Deposit</code></td>
+<td>Option 3</td>
+</tr>
+<tr>
+<td><code>ChangePin</code></td>
+<td>Option 4</td>
+</tr>
+<tr>
+<td><code>LogTransaction</code> / <code>ShowTxLine</code> / <code>SessionSummary</code></td>
+<td>Option 5</td>
+</tr>
+</tbody>
+</table>
+<h2>Division of work</h2>
+<p>Both members understand and can present the whole program; each owns one half for writing and first-line viva answers.</p>
+<table>
+<thead>
+<tr>
+<th>Khaleel Ahmed</th>
+<th>Abdullah Khan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data section design (parallel arrays, constants, strings)</td>
+<td>Menu system: <code>ShowMenu</code>, <code>MenuLoop</code></td>
+</tr>
+<tr>
+<td><code>main</code>, <code>ShowBanner</code></td>
+<td><code>Withdraw</code>, <code>ShowDenominations</code> (DIV / MUL)</td>
+</tr>
+<tr>
+<td><code>Login</code> (PIN attempts, account locking with NOT/AND)</td>
+<td><code>Deposit</code> (ADD with carry check)</td>
+</tr>
+<tr>
+<td><code>FindAccount</code> (LOOPNE, scaled indexing)</td>
+<td><code>LogTransaction</code>, <code>ShowTxLine</code></td>
+</tr>
+<tr>
+<td><code>ChangePin</code> (XOR, XCHG)</td>
+<td><code>SessionSummary</code> (LOOP, JECXZ, NEG), <code>ResetSession</code></td>
+</tr>
+<tr>
+<td><code>GetCurOffset</code>, <code>ShowBalance</code>, <code>BalanceInquiry</code></td>
+<td>Testing every menu path and edge case</td>
+</tr>
+<tr>
+<td>README and Concept-to-Feature Map</td>
+<td>Sample run and Git repository setup</td>
+</tr>
+</tbody>
+</table>
+<h2>How to run in Visual Studio (Irvine32)</h2>
+<ol>
+<li>Install <strong>Visual Studio 2022</strong> with the <strong>Desktop development with C++</strong> workload (this includes MASM).</li>
+<li>Install the <strong>Irvine32 library</strong> from the textbook site (asmirvine.com) so that the files are in <code>C:\Irvine</code> (<code>Irvine32.inc</code>, <code>Irvine32.lib</code>, <code>SmallWin.inc</code>, <code>Kernel32.lib</code>, <code>User32.lib</code>).</li>
+<li>Easiest route: open Irvine's ready-made <strong>Project32_VS2022</strong> sample project, then replace the contents of its <code>.asm</code> file with <code>MiniATM.asm</code> (or remove that file and add <code>MiniATM.asm</code>).</li>
+<li>If you make a new empty C++ project instead:</li>
+<li>Right-click the project, <strong>Build Dependencies &gt; Build Customizations</strong>, tick <strong>masm</strong>.</li>
+<li>Add <code>MiniATM.asm</code> to Source Files.</li>
+<li><strong>Properties &gt; Microsoft Macro Assembler &gt; General &gt; Include Paths</strong>: <code>C:\Irvine</code></li>
+<li><strong>Properties &gt; Linker &gt; General &gt; Additional Library Directories</strong>: <code>C:\Irvine</code></li>
+<li><strong>Properties &gt; Linker &gt; Input &gt; Additional Dependencies</strong>: add <code>Irvine32.lib;kernel32.lib;user32.lib;</code></li>
+<li><strong>Properties &gt; Linker &gt; System &gt; SubSystem</strong>: Console</li>
+<li><strong>Properties &gt; Linker &gt; Advanced &gt; Image Has Safe Exception Handlers</strong>: No</li>
+<li>Set the platform to <strong>x86</strong> (Win32), not x64.</li>
+<li>Press <strong>Ctrl + F5</strong> to build and run (or <strong>F5</strong> to debug, with breakpoints and the Registers / Memory windows).</li>
+</ol>
+<p>A sample console session is in <a href="#demo">sample-run.txt</a>.</p>
+<h2>Known limits</h2>
+<ul>
+<li>PINs must be 1000 to 9999, so a PIN that starts with 0 is not accepted (<code>ReadInt</code> reads numbers, not text).</li>
+<li>The session log holds 10 entries; later transactions still update the balance and totals but are not listed.</li>
+<li>A locked account stays locked until the program is restarted.</li>
+</ul></section>
+<section id="demo"><h2>Sample run</h2><p>Console output from a scripted test session covering every menu option and the main edge cases (wrong PINs and locking, invalid amounts, insufficient balance, PIN change, switching account).</p><pre class="term">
+==================================================
+              MINI ATM SYSTEM  (COAL)
+  Group: Khaleel Ahmed &amp; Abdullah Khan
+  ATM ID: 00000207
+==================================================
+  Accounts on this ATM:
+    Account 1001   [Active]
+    Account 1002   [Active]
+    Account 1003   [Active]
+==================================================
+
+Enter Account Number (0 to exit): abc
+&lt;Invalid integer&gt;
+&gt;&gt; Invalid input. Please enter digits only.
+
+Enter Account Number (0 to exit): 9999
+&gt;&gt; Account not found. Please try again.
+
+Enter Account Number (0 to exit): 1002
+Enter 4-digit PIN: 1
+&gt;&gt; Wrong PIN. Attempts left: 2
+Enter 4-digit PIN: 2
+&gt;&gt; Wrong PIN. Attempts left: 1
+Enter 4-digit PIN: 3
+&gt;&gt; Too many wrong PINs. Account LOCKED.
+
+Enter Account Number (0 to exit): 1002
+&gt;&gt; This account is LOCKED for this session.
+
+Enter Account Number (0 to exit): 1001
+Enter 4-digit PIN: 1234
+&gt;&gt; Login successful. Welcome, account 1001
+Press any key to continue...
+
+==================================================
+  Logged in: Account 1001
+==================================================
+  1. Balance Inquiry
+  2. Cash Withdrawal
+  3. Cash Deposit
+  4. Change PIN
+  5. Session Summary / Switch Account
+  6. Exit
+==================================================
+Select an option (1-6): 1
+
+Account number : 1001
+Current balance: Rs. 50000
+
+Press any key to continue...
+
+==================================================
+  Logged in: Account 1001
+==================================================
+  1. Balance Inquiry
+  2. Cash Withdrawal
+  3. Cash Deposit
+  4. Change PIN
+  5. Session Summary / Switch Account
+  6. Exit
+==================================================
+Select an option (1-6): 2
+
+Current balance: Rs. 50000
+Enter amount to withdraw (multiple of 500): Rs. 16500
+&gt;&gt; Please collect your cash.
+Notes dispensed:
+   Rs. 5000 x 3 = Rs. 15000
+   Rs. 1000 x 1 = Rs. 1000
+   Rs. 500 x 1 = Rs. 500
+Current balance: Rs. 33500
+
+Press any key to continue...
+
+==================================================
+  Logged in: Account 1001
+==================================================
+  1. Balance Inquiry
+  2. Cash Withdrawal
+  3. Cash Deposit
+  4. Change PIN
+  5. Session Summary / Switch Account
+  6. Exit
+==================================================
+Select an option (1-6): 2
+
+Current balance: Rs. 33500
+Enter amount to withdraw (multiple of 500): Rs. -1
+&gt;&gt; Amount must be greater than zero.
+
+Press any key to continue...
+
+==================================================
+  Logged in: Account 1001
+==================================================
+  1. Balance Inquiry
+  2. Cash Withdrawal
+  3. Cash Deposit
+  4. Change PIN
+  5. Session Summary / Switch Account
+  6. Exit
+==================================================
+Select an option (1-6): 2
+
+Current balance: Rs. 33500
+Enter amount to withdraw (multiple of 500): Rs. 750
+&gt;&gt; Amount must be a multiple of Rs. 500.
+
+Press any key to continue...
+
+==================================================
+  Logged in: Account 1001
+==================================================
+  1. Balance Inquiry
+  2. Cash Withdrawal
+  3. Cash Deposit
+  4. Change PIN
+  5. Session Summary / Switch Account
+  6. Exit
+==================================================
+Select an option (1-6): 2
+
+Current balance: Rs. 33500
+Enter amount to withdraw (multiple of 500): Rs. 60000
+&gt;&gt; Amount exceeds the per-transaction limit of Rs. 50000
+
+Press any key to continue...
+
+==================================================
+  Logged in: Account 1001
+==================================================
+  1. Balance Inquiry
+  2. Cash Withdrawal
+  3. Cash Deposit
+  4. Change PIN
+  5. Session Summary / Switch Account
+  6. Exit
+==================================================
+Select an option (1-6): 2
+
+Current balance: Rs. 33500
+Enter amount to withdraw (multiple of 500): Rs. 40000
+&gt;&gt; Insufficient balance. Transaction cancelled.
+
+Press any key to continue...
+
+==================================================
+  Logged in: Account 1001
+==================================================
+  1. Balance Inquiry
+  2. Cash Withdrawal
+  3. Cash Deposit
+  4. Change PIN
+  5. Session Summary / Switch Account
+  6. Exit
+==================================================
+Select an option (1-6): 3
+
+Current balance: Rs. 33500
+Enter amount to deposit: Rs. 0
+&gt;&gt; Amount must be greater than zero.
+
+Press any key to continue...
+
+==================================================
+  Logged in: Account 1001
+==================================================
+  1. Balance Inquiry
+  2. Cash Withdrawal
+  3. Cash Deposit
+  4. Change PIN
+  5. Session Summary / Switch Account
+  6. Exit
+==================================================
+Select an option (1-6): 3
+
+Current balance: Rs. 33500
+Enter amount to deposit: Rs. 2000
+&gt;&gt; Deposit successful.
+Current balance: Rs. 35500
+
+Press any key to continue...
+
+==================================================
+  Logged in: Account 1001
+==================================================
+  1. Balance Inquiry
+  2. Cash Withdrawal
+  3. Cash Deposit
+  4. Change PIN
+  5. Session Summary / Switch Account
+  6. Exit
+==================================================
+Select an option (1-6): 4
+
+Enter current PIN: 1234
+Enter new 4-digit PIN (1000-9999): 1234
+&gt;&gt; New PIN must be different from the old PIN.
+
+Press any key to continue...
+
+==================================================
+  Logged in: Account 1001
+==================================================
+  1. Balance Inquiry
+  2. Cash Withdrawal
+  3. Cash Deposit
+  4. Change PIN
+  5. Session Summary / Switch Account
+  6. Exit
+==================================================
+Select an option (1-6): 4
+
+Enter current PIN: 1234
+Enter new 4-digit PIN (1000-9999): 5678
+Re-enter new PIN to confirm: 5678
+&gt;&gt; PIN changed successfully.
+
+Press any key to continue...
+
+==================================================
+  Logged in: Account 1001
+==================================================
+  1. Balance Inquiry
+  2. Cash Withdrawal
+  3. Cash Deposit
+  4. Change PIN
+  5. Session Summary / Switch Account
+  6. Exit
+==================================================
+Select an option (1-6): 9
+
+&gt;&gt; Invalid choice. Please press a key from 1 to 6.
+
+Press any key to continue...
+
+==================================================
+  Logged in: Account 1001
+==================================================
+  1. Balance Inquiry
+  2. Cash Withdrawal
+  3. Cash Deposit
+  4. Change PIN
+  5. Session Summary / Switch Account
+  6. Exit
+==================================================
+Select an option (1-6): x
+
+&gt;&gt; Invalid choice. Please press a key from 1 to 6.
+
+Press any key to continue...
+
+==================================================
+  Logged in: Account 1001
+==================================================
+  1. Balance Inquiry
+  2. Cash Withdrawal
+  3. Cash Deposit
+  4. Change PIN
+  5. Session Summary / Switch Account
+  6. Exit
+==================================================
+Select an option (1-6): 5
+
+------------- SESSION SUMMARY -------------
+Transactions this session: 3
+1. Withdrawal  Rs. 16500
+2. Deposit     Rs. 2000
+3. PIN changed
+
+Total deposited : Rs. 2000
+Total withdrawn : Rs. 16500
+Net change      : -Rs. 14500
+Current balance: Rs. 35500
+
+Press L to log out / switch account, any other key to go back: n
+
+==================================================
+  Logged in: Account 1001
+==================================================
+  1. Balance Inquiry
+  2. Cash Withdrawal
+  3. Cash Deposit
+  4. Change PIN
+  5. Session Summary / Switch Account
+  6. Exit
+==================================================
+Select an option (1-6): 5
+
+------------- SESSION SUMMARY -------------
+Transactions this session: 3
+1. Withdrawal  Rs. 16500
+2. Deposit     Rs. 2000
+3. PIN changed
+
+Total deposited : Rs. 2000
+Total withdrawn : Rs. 16500
+Net change      : -Rs. 14500
+Current balance: Rs. 35500
+
+Press L to log out / switch account, any other key to go back: L
+&gt;&gt; Logged out. Card ejected.
+Press any key to continue...
+
+==================================================
+              MINI ATM SYSTEM  (COAL)
+  Group: Khaleel Ahmed &amp; Abdullah Khan
+  ATM ID: 00000207
+==================================================
+  Accounts on this ATM:
+    Account 1001   [Active]
+    Account 1002   [LOCKED]
+    Account 1003   [Active]
+==================================================
+
+Enter Account Number (0 to exit): 1001
+Enter 4-digit PIN: 1234
+&gt;&gt; Wrong PIN. Attempts left: 2
+Enter 4-digit PIN: 5678
+&gt;&gt; Login successful. Welcome, account 1001
+Press any key to continue...
+
+==================================================
+  Logged in: Account 1001
+==================================================
+  1. Balance Inquiry
+  2. Cash Withdrawal
+  3. Cash Deposit
+  4. Change PIN
+  5. Session Summary / Switch Account
+  6. Exit
+==================================================
+Select an option (1-6): 5
+
+------------- SESSION SUMMARY -------------
+Transactions this session: 0
+  (no transactions yet)
+
+Total deposited : Rs. 0
+Total withdrawn : Rs. 0
+Net change      : +Rs. 0
+Current balance: Rs. 35500
+
+Press L to log out / switch account, any other key to go back: n
+
+==================================================
+  Logged in: Account 1001
+==================================================
+  1. Balance Inquiry
+  2. Cash Withdrawal
+  3. Cash Deposit
+  4. Change PIN
+  5. Session Summary / Switch Account
+  6. Exit
+==================================================
+Select an option (1-6): 6
+
+
+Thank you for using Mini ATM. Goodbye!
+</pre></section>
+<section id="concepts"><h2>Concept-to-Feature Map</h2><p>Which COAL syllabus topic is used where in <code>MiniATM.asm</code>, so either member can point to a real line of code for any question.</p>
+<table>
+<thead>
+<tr>
+<th>Syllabus topic</th>
+<th>Where it is used</th>
+<th>What to say in the viva</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Program structure, <code>INCLUDE Irvine32.inc</code>, <code>.data</code> / <code>.code</code>, <code>main PROC</code>, <code>END main</code>, <code>exit</code></td>
+<td>Top of file, <code>main</code></td>
+<td><code>END main</code> tells the linker where execution starts. <code>exit</code> is an Irvine32 macro that calls <code>ExitProcess</code>.</td>
+</tr>
+<tr>
+<td>Symbolic constants (<code>=</code>)</td>
+<td><code>MAX_ATTEMPTS</code>, <code>MAX_TX</code>, <code>NOTE_UNIT</code>, <code>MAX_WITHDRAW</code>, <code>ACTIVE_FLAG</code> ...</td>
+<td>One place to change a limit; no "magic numbers" in the code.</td>
+</tr>
+<tr>
+<td>Initialized data <code>BYTE</code>, <code>WORD</code>, <code>DWORD</code></td>
+<td><code>accStatus</code> (BYTE), <code>atmId</code> (WORD), <code>accNumbers</code> / <code>accPins</code> / <code>accBalance</code> / <code>noteValues</code> (DWORD)</td>
+<td>Size chosen to fit the data: a flag needs 1 byte, a balance needs 4.</td>
+</tr>
+<tr>
+<td>Signed data <code>SDWORD</code></td>
+<td><code>netChange</code></td>
+<td>Net change can be negative, so it is declared signed.</td>
+</tr>
+<tr>
+<td>Uninitialized data <code>?</code> and <code>DUP</code></td>
+<td><code>curIdx DWORD ?</code>, <code>txType BYTE MAX_TX DUP(?)</code>, <code>txAmount DWORD MAX_TX DUP(?)</code></td>
+<td>Space reserved, value filled at run time.</td>
+</tr>
+<tr>
+<td>Little Endian</td>
+<td><code>atmId WORD 0207h</code> (comment), shown in <code>ShowBanner</code></td>
+<td>Stored in memory as <code>07 02</code>: low byte at the lower address. Visible in the VS Memory window.</td>
+</tr>
+<tr>
+<td><code>OFFSET</code></td>
+<td>Every <code>mov edx, OFFSET msg...</code> before <code>WriteString</code>; pointers in <code>ShowBanner</code></td>
+<td>OFFSET gives the address of a variable, not its value.</td>
+</tr>
+<tr>
+<td><code>TYPE</code></td>
+<td><code>add esi, TYPE accNumbers</code>, <code>accNumbers[ebx * TYPE accNumbers]</code>, <code>txAmount[esi * TYPE txAmount]</code></td>
+<td>TYPE of a DWORD array is 4, of a BYTE array is 1.</td>
+</tr>
+<tr>
+<td><code>LENGTHOF</code></td>
+<td><code>mov ecx, LENGTHOF accNumbers</code> (<code>ShowBanner</code>, <code>FindAccount</code>), <code>LENGTHOF noteValues</code> (<code>ShowDenominations</code>)</td>
+<td>Number of elements, so loops adapt if accounts are added.</td>
+</tr>
+<tr>
+<td>32-bit registers</td>
+<td>Throughout: EAX return value, EDX string pointer, ECX loop counter, ESI/EDI index and pointers, EBX saved values</td>
+<td>Each procedure documents which registers it receives and returns.</td>
+</tr>
+<tr>
+<td>8/16-bit sub-registers</td>
+<td><code>AL</code> from <code>ReadChar</code> (<code>MenuLoop</code>, <code>SessionSummary</code>), <code>mov al, accStatus[ebx]</code> (<code>Login</code>), <code>mov ax, atmId</code> (<code>ShowBanner</code>)</td>
+<td>Byte data goes in AL, word data in AX.</td>
+</tr>
+<tr>
+<td>Flags ZF, CF, SF, OF</td>
+<td>ZF: <code>je</code> / <code>jz</code> after <code>cmp</code>, <code>and</code>, <code>xor</code>, <code>dec</code>. CF: <code>jb</code> in <code>MenuLoop</code> and <code>Deposit</code>. SF/OF: signed <code>jl</code> / <code>jg</code> / <code>jle</code>. OF: <code>jo</code> after <code>ReadInt</code> (invalid number)</td>
+<td><code>cmp</code> is a subtraction that only sets flags. PF and AF are also set by <code>cmp</code>/<code>add</code>/<code>sub</code> and can be shown in the VS Registers window, but no jump in this program depends on them.</td>
+</tr>
+<tr>
+<td>Direct addressing</td>
+<td><code>mov curIdx, ebx</code>, <code>mov eax, totalDep</code>, <code>inc txCount</code></td>
+<td>Operand is a named memory variable.</td>
+</tr>
+<tr>
+<td>Indirect addressing <code>[reg]</code></td>
+<td><code>mov eax, [esi]</code>, <code>mov al, [edi]</code> in <code>ShowBanner</code></td>
+<td>ESI/EDI hold an address (pointer); <code>[ ]</code> reads the value there.</td>
+</tr>
+<tr>
+<td>Indexed addressing <code>array[reg]</code></td>
+<td><code>accBalance[esi]</code>, <code>accPins[esi]</code>, <code>accStatus[ebx]</code>, <code>txType[esi]</code>, <code>noteValues[esi]</code></td>
+<td>Base address + index register.</td>
+</tr>
+<tr>
+<td>Scaled indexed <code>array[reg * 4]</code></td>
+<td><code>accNumbers[ebx * TYPE accNumbers]</code> (<code>FindAccount</code>), <code>txAmount[esi * TYPE txAmount]</code> (<code>LogTransaction</code>, <code>ShowTxLine</code>)</td>
+<td>CPU multiplies the index by the element size for you.</td>
+</tr>
+<tr>
+<td>Pointers</td>
+<td><code>mov esi, OFFSET accNumbers</code> / <code>mov edi, OFFSET accStatus</code> in <code>ShowBanner</code></td>
+<td>A register holding an address, moved forward with <code>add esi, TYPE ...</code>.</td>
+</tr>
+<tr>
+<td><code>MOV</code></td>
+<td>Everywhere</td>
+<td>Copy data; both operands cannot be memory.</td>
+</tr>
+<tr>
+<td><code>XCHG</code></td>
+<td><code>xchg ebx, accPins[esi]</code> in <code>ChangePin</code></td>
+<td>Stores the new PIN and gets the old one back in one instruction.</td>
+</tr>
+<tr>
+<td><code>ADD</code></td>
+<td><code>Deposit</code> (balance), <code>totalDep</code>, <code>totalWdr</code>, pointer steps</td>
+<td></td>
+</tr>
+<tr>
+<td><code>SUB</code></td>
+<td><code>sub accBalance[esi], eax</code> in <code>Withdraw</code>; <code>sub al, '0'</code> in <code>MenuLoop</code>; net change in <code>SessionSummary</code></td>
+<td><code>sub al,'0'</code> converts an ASCII digit to its number.</td>
+</tr>
+<tr>
+<td><code>INC</code> / <code>DEC</code></td>
+<td><code>inc txCount</code>, <code>inc ebx</code> (<code>FindAccount</code>, <code>SessionSummary</code>), <code>dec ecx</code> (PIN attempts in <code>Login</code>)</td>
+<td><code>dec</code> sets ZF when the counter reaches 0.</td>
+</tr>
+<tr>
+<td><code>NEG</code></td>
+<td><code>neg eax</code> in <code>SessionSummary</code></td>
+<td>Turns a negative net change into its positive size (two's complement) to print as "-Rs. N".</td>
+</tr>
+<tr>
+<td><code>MUL</code></td>
+<td><code>mul noteValues[esi]</code> in <code>ShowDenominations</code></td>
+<td>EDX:EAX = EAX x operand, so EDX is saved with PUSH first.</td>
+</tr>
+<tr>
+<td><code>DIV</code> and remainder in EDX</td>
+<td><code>Withdraw</code> (multiple of 500 check), <code>ShowDenominations</code> (note count + remainder)</td>
+<td>EDX must be 0 before DIV; quotient goes to EAX, remainder to EDX.</td>
+</tr>
+<tr>
+<td><code>SHL</code></td>
+<td><code>GetCurOffset</code>, <code>Login</code>: <code>shl esi, 2</code></td>
+<td>Shift left by 2 = multiply by 4 = DWORD offset.</td>
+</tr>
+<tr>
+<td><code>AND</code></td>
+<td><code>and al, ACTIVE_FLAG</code> (status test), <code>and accStatus[ebx], al</code> (lock)</td>
+<td>Keep or clear chosen bits.</td>
+</tr>
+<tr>
+<td><code>OR</code></td>
+<td><code>or al, 00100000b</code> in <code>SessionSummary</code></td>
+<td>Sets bit 5 so 'L' and 'l' are treated the same.</td>
+</tr>
+<tr>
+<td><code>XOR</code></td>
+<td><code>xor eax, eax</code> (<code>ShowBanner</code>), <code>xor eax, accPins[esi]</code> (<code>ChangePin</code>)</td>
+<td>XOR of equal values is 0 (ZF=1), used to detect "new PIN = old PIN".</td>
+</tr>
+<tr>
+<td><code>NOT</code></td>
+<td><code>not al</code> in <code>Login</code> (LockAccount)</td>
+<td>Builds the mask 11111110b to clear the ACTIVE bit.</td>
+</tr>
+<tr>
+<td><code>JMP</code></td>
+<td>Every "back to menu / back to prompt"</td>
+<td>Unconditional jump.</td>
+</tr>
+<tr>
+<td><code>LOOP</code></td>
+<td><code>ShowBanner</code>, <code>ShowDenominations</code>, <code>SessionSummary</code></td>
+<td>ECX is decremented, jumps while ECX != 0.</td>
+</tr>
+<tr>
+<td>Conditional loop <code>LOOPNE</code></td>
+<td><code>FindAccount</code></td>
+<td>Stops early when a match is found (ZF=1) or when ECX hits 0.</td>
+</tr>
+<tr>
+<td><code>JE</code>/<code>JZ</code>, <code>JNE</code>/<code>JNZ</code></td>
+<td>Menu dispatch, PIN checks, <code>FindAccount</code>, <code>Withdraw</code> remainder check</td>
+<td></td>
+</tr>
+<tr>
+<td><code>JG</code>, <code>JL</code>, <code>JGE</code>/<code>JLE</code> (signed)</td>
+<td><code>Withdraw</code>, <code>Deposit</code> (<code>jle</code> rejects 0 and negatives), <code>ChangePin</code> range, <code>SessionSummary</code> net change</td>
+<td>Signed because the user can type a negative number.</td>
+</tr>
+<tr>
+<td><code>JA</code>, <code>JB</code> (unsigned)</td>
+<td><code>MenuLoop</code> range check, <code>Withdraw</code> balance check, <code>Deposit</code> carry check</td>
+<td>Balances and menu codes are never negative.</td>
+</tr>
+<tr>
+<td><code>JECXZ</code></td>
+<td><code>SessionSummary</code></td>
+<td>Skips the loop when there are no transactions (avoids LOOP running 2^32 times).</td>
+</tr>
+<tr>
+<td>Structured branches / loops</td>
+<td><code>MenuLoop</code> (menu loop until exit), <code>Login</code> (re-prompt loop), PIN attempt loop</td>
+<td>Equivalent of while / if-else / switch in a high-level language.</td>
+</tr>
+<tr>
+<td><code>PROC</code> / <code>ENDP</code>, <code>CALL</code> / <code>RET</code></td>
+<td>17 procedures</td>
+<td>Each has a header comment: what it does, what it receives, what it returns.</td>
+</tr>
+<tr>
+<td><code>PUSH</code> / <code>POP</code> (stack)</td>
+<td>Start and end of every procedure; <code>push edx</code> / <code>pop edx</code> around <code>MUL</code></td>
+<td>Registers are popped in the reverse order they were pushed (LIFO).</td>
+</tr>
+<tr>
+<td>Irvine32 procedures</td>
+<td><code>Clrscr</code>, <code>WriteString</code>, <code>WriteDec</code>, <code>WriteHex</code>, <code>WriteChar</code>, <code>Crlf</code>, <code>ReadInt</code>, <code>ReadChar</code>, <code>WaitMsg</code></td>
+<td><code>ReadInt</code> sets OF=1 when the input is not a valid number.</td>
+</tr>
+</tbody>
+</table>
+<h2>Feature to procedure quick list</h2>
+<table>
+<thead>
+<tr>
+<th>ATM feature</th>
+<th>Procedures</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Start screen</td>
+<td><code>main</code>, <code>ShowBanner</code></td>
+</tr>
+<tr>
+<td>Account and PIN login, 3 tries then lock</td>
+<td><code>Login</code>, <code>FindAccount</code></td>
+</tr>
+<tr>
+<td>Main menu</td>
+<td><code>MenuLoop</code>, <code>ShowMenu</code></td>
+</tr>
+<tr>
+<td>1. Balance Inquiry</td>
+<td><code>BalanceInquiry</code>, <code>ShowBalance</code>, <code>GetCurOffset</code></td>
+</tr>
+<tr>
+<td>2. Cash Withdrawal and notes</td>
+<td><code>Withdraw</code>, <code>ShowDenominations</code>, <code>LogTransaction</code></td>
+</tr>
+<tr>
+<td>3. Cash Deposit</td>
+<td><code>Deposit</code>, <code>LogTransaction</code></td>
+</tr>
+<tr>
+<td>4. Change PIN</td>
+<td><code>ChangePin</code>, <code>LogTransaction</code></td>
+</tr>
+<tr>
+<td>5. Session Summary / Switch Account</td>
+<td><code>SessionSummary</code>, <code>ShowTxLine</code>, <code>ResetSession</code></td>
+</tr>
+<tr>
+<td>6. Exit</td>
+<td><code>MenuLoop</code> returns 0, <code>main</code> prints goodbye and calls <code>exit</code></td>
+</tr>
+</tbody>
+</table></section>
+<section id="source"><h2>Source code · MiniATM.asm</h2><pre class="code"><span class="ln">   1</span>  <span class="c">;=====================================================================</span>
+<span class="ln">   2</span>  <span class="c">;  MINI ATM SYSTEM  -  32-bit x86 Assembly (MASM + Irvine32)</span>
+<span class="ln">   3</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln">   4</span>  <span class="c">;  Repository : https://github.com/rajarkhaleel-cmyk/mini-atm-.git</span>
+<span class="ln">   5</span>  <span class="c">;  Group      : Member 1 - Khaleel Ahmed</span>
+<span class="ln">   6</span>  <span class="c">;               Member 2 - Abdullah Khan</span>
+<span class="ln">   7</span>  <span class="c">;  Course     : Computer Organization &amp; Assembly Language (COAL)</span>
+<span class="ln">   8</span>  <span class="c">;  Tools      : Visual Studio + MASM (ml.exe) + Irvine32 library</span>
+<span class="ln">   9</span>  <span class="c">;  Website    : project page with source, concept map and sample run</span>
+<span class="ln">  10</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln">  11</span>  <span class="c">;  Work division (both members can explain the whole program):</span>
+<span class="ln">  12</span>  <span class="c">;    Khaleel Ahmed : data section, ShowBanner, Login, FindAccount,</span>
+<span class="ln">  13</span>  <span class="c">;                    ChangePin, GetCurOffset, ShowBalance,</span>
+<span class="ln">  14</span>  <span class="c">;                    BalanceInquiry</span>
+<span class="ln">  15</span>  <span class="c">;    Abdullah Khan : MenuLoop/ShowMenu, Withdraw,</span>
+<span class="ln">  16</span>  <span class="c">;                    ShowDenominations, Deposit, LogTransaction,</span>
+<span class="ln">  17</span>  <span class="c">;                    SessionSummary, ShowTxLine, ResetSession</span>
+<span class="ln">  18</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln">  19</span>  <span class="c">;  Demo accounts (Account No / PIN / Opening Balance):</span>
+<span class="ln">  20</span>  <span class="c">;     1001 / 1234 / Rs. 50,000</span>
+<span class="ln">  21</span>  <span class="c">;     1002 / 4321 / Rs. 25,000</span>
+<span class="ln">  22</span>  <span class="c">;     1003 / 1111 / Rs. 100,000</span>
+<span class="ln">  23</span>  <span class="c">;=====================================================================</span>
+<span class="ln">  24</span>  
+<span class="ln">  25</span>  <span class="d">INCLUDE</span> Irvine32.inc
+<span class="ln">  26</span>  
+<span class="ln">  27</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln">  28</span>  <span class="c">; Symbolic constants (the &quot;=&quot; directive). Using names instead of raw</span>
+<span class="ln">  29</span>  <span class="c">; numbers makes the code readable and easy to change in one place.</span>
+<span class="ln">  30</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln">  31</span>  MAX_ATTEMPTS = 3            <span class="c">; wrong PIN tries allowed before locking</span>
+<span class="ln">  32</span>  MAX_TX       = 10           <span class="c">; size of the session transaction log</span>
+<span class="ln">  33</span>  MIN_PIN      = 1000         <span class="c">; smallest valid 4-digit PIN</span>
+<span class="ln">  34</span>  MAX_PIN      = 9999         <span class="c">; largest valid 4-digit PIN</span>
+<span class="ln">  35</span>  NOTE_UNIT    = 500          <span class="c">; smallest note the ATM can dispense</span>
+<span class="ln">  36</span>  MAX_WITHDRAW = 50000        <span class="c">; per-transaction withdrawal limit</span>
+<span class="ln">  37</span>  MAX_DEPOSIT  = 100000       <span class="c">; per-transaction deposit limit</span>
+<span class="ln">  38</span>  ACTIVE_FLAG  = 00000001b    <span class="c">; bit 0 of a status byte = 1 means Active</span>
+<span class="ln">  39</span>  
+<span class="ln">  40</span>  <span class="c">;=====================================================================</span>
+<span class="ln">  41</span>  .data
+<span class="ln">  42</span>  <span class="c">;=====================================================================</span>
+<span class="ln">  43</span>  
+<span class="ln">  44</span>  <span class="c">;----------------- Account &quot;database&quot; : parallel arrays --------------</span>
+<span class="ln">  45</span>  <span class="c">; Element i of every array belongs to the same customer.</span>
+<span class="ln">  46</span>  <span class="c">; accNumbers / accPins / accBalance are DWORDs (4 bytes each), so the</span>
+<span class="ln">  47</span>  <span class="c">; byte offset of element i is i * 4 (i * TYPE accNumbers).</span>
+<span class="ln">  48</span>  <span class="c">; accStatus is a BYTE array, so the byte offset of element i is i.</span>
+<span class="ln">  49</span>  accNumbers <span class="d">DWORD</span> 1001, 1002, 1003         <span class="c">; account numbers</span>
+<span class="ln">  50</span>  accPins    <span class="d">DWORD</span> 1234, 4321, 1111         <span class="c">; 4-digit PINs</span>
+<span class="ln">  51</span>  accBalance <span class="d">DWORD</span> 50000, 25000, 100000     <span class="c">; balances in rupees</span>
+<span class="ln">  52</span>  accStatus  <span class="d">BYTE</span>  ACTIVE_FLAG, ACTIVE_FLAG, ACTIVE_FLAG  <span class="c">; bit flags</span>
+<span class="ln">  53</span>  
+<span class="ln">  54</span>  <span class="c">; Note values for cash denominations, largest first (used with DIV)</span>
+<span class="ln">  55</span>  noteValues <span class="d">DWORD</span> 5000, 1000, 500
+<span class="ln">  56</span>  
+<span class="ln">  57</span>  <span class="c">; A 16-bit machine ID. Little Endian: the value 0207h is stored in</span>
+<span class="ln">  58</span>  <span class="c">; memory as the bytes 07h, 02h (low byte at the lower address).</span>
+<span class="ln">  59</span>  atmId      <span class="d">WORD</span>  0207h
+<span class="ln">  60</span>  
+<span class="ln">  61</span>  <span class="c">;----------------- Session state (uninitialized data) ----------------</span>
+<span class="ln">  62</span>  curIdx     <span class="d">DWORD</span> ?                <span class="c">; index of the logged-in account</span>
+<span class="ln">  63</span>  txType     <span class="d">BYTE</span>  MAX_TX <span class="d">DUP</span>(?)    <span class="c">; &#x27;D&#x27; = deposit, &#x27;W&#x27; = withdraw,</span>
+<span class="ln">  64</span>                                    <span class="c">; &#x27;P&#x27; = PIN change</span>
+<span class="ln">  65</span>  txAmount   <span class="d">DWORD</span> MAX_TX <span class="d">DUP</span>(?)    <span class="c">; amount of each transaction</span>
+<span class="ln">  66</span>  txCount    <span class="d">DWORD</span> 0                <span class="c">; how many entries are in the log</span>
+<span class="ln">  67</span>  totalDep   <span class="d">DWORD</span> 0                <span class="c">; total deposited this session</span>
+<span class="ln">  68</span>  totalWdr   <span class="d">DWORD</span> 0                <span class="c">; total withdrawn this session</span>
+<span class="ln">  69</span>  netChange  <span class="d">SDWORD</span> ?               <span class="c">; signed: deposits - withdrawals</span>
+<span class="ln">  70</span>  
+<span class="ln">  71</span>  <span class="c">;----------------- Strings (0-terminated for WriteString) ------------</span>
+<span class="ln">  72</span>  lineStr      <span class="d">BYTE</span> <span class="s">&quot;==================================================&quot;</span>,0
+<span class="ln">  73</span>  titleStr     <span class="d">BYTE</span> <span class="s">&quot;              MINI ATM SYSTEM  (COAL)&quot;</span>,0
+<span class="ln">  74</span>  groupStr     <span class="d">BYTE</span> <span class="s">&quot;  Group: Khaleel Ahmed &amp; Abdullah Khan&quot;</span>,0
+<span class="ln">  75</span>  atmIdStr     <span class="d">BYTE</span> <span class="s">&quot;  ATM ID: &quot;</span>,0
+<span class="ln">  76</span>  accListStr   <span class="d">BYTE</span> <span class="s">&quot;  Accounts on this ATM:&quot;</span>,0
+<span class="ln">  77</span>  accLabel     <span class="d">BYTE</span> <span class="s">&quot;    Account &quot;</span>,0
+<span class="ln">  78</span>  activeStr    <span class="d">BYTE</span> <span class="s">&quot;   [Active]&quot;</span>,0
+<span class="ln">  79</span>  lockedStr    <span class="d">BYTE</span> <span class="s">&quot;   [LOCKED]&quot;</span>,0
+<span class="ln">  80</span>  
+<span class="ln">  81</span>  promptAcc    <span class="d">BYTE</span> <span class="s">&quot;Enter Account Number (0 to exit): &quot;</span>,0
+<span class="ln">  82</span>  promptPin    <span class="d">BYTE</span> <span class="s">&quot;Enter 4-digit PIN: &quot;</span>,0
+<span class="ln">  83</span>  msgNotFound  <span class="d">BYTE</span> <span class="s">&quot;&gt;&gt; Account not found. Please try again.&quot;</span>,0
+<span class="ln">  84</span>  msgBadInput  <span class="d">BYTE</span> <span class="s">&quot;&gt;&gt; Invalid input. Please enter digits only.&quot;</span>,0
+<span class="ln">  85</span>  msgIsLocked  <span class="d">BYTE</span> <span class="s">&quot;&gt;&gt; This account is LOCKED for this session.&quot;</span>,0
+<span class="ln">  86</span>  msgWrongPin  <span class="d">BYTE</span> <span class="s">&quot;&gt;&gt; Wrong PIN. Attempts left: &quot;</span>,0
+<span class="ln">  87</span>  msgNowLocked <span class="d">BYTE</span> <span class="s">&quot;&gt;&gt; Too many wrong PINs. Account LOCKED.&quot;</span>,0
+<span class="ln">  88</span>  msgWelcome   <span class="d">BYTE</span> <span class="s">&quot;&gt;&gt; Login successful. Welcome, account &quot;</span>,0
+<span class="ln">  89</span>  
+<span class="ln">  90</span>  menuHead     <span class="d">BYTE</span> <span class="s">&quot;  Logged in: Account &quot;</span>,0
+<span class="ln">  91</span>  menu1        <span class="d">BYTE</span> <span class="s">&quot;  1. Balance Inquiry&quot;</span>,0
+<span class="ln">  92</span>  menu2        <span class="d">BYTE</span> <span class="s">&quot;  2. Cash Withdrawal&quot;</span>,0
+<span class="ln">  93</span>  menu3        <span class="d">BYTE</span> <span class="s">&quot;  3. Cash Deposit&quot;</span>,0
+<span class="ln">  94</span>  menu4        <span class="d">BYTE</span> <span class="s">&quot;  4. Change PIN&quot;</span>,0
+<span class="ln">  95</span>  menu5        <span class="d">BYTE</span> <span class="s">&quot;  5. Session Summary / Switch Account&quot;</span>,0
+<span class="ln">  96</span>  menu6        <span class="d">BYTE</span> <span class="s">&quot;  6. Exit&quot;</span>,0
+<span class="ln">  97</span>  promptChoice <span class="d">BYTE</span> <span class="s">&quot;Select an option (1-6): &quot;</span>,0
+<span class="ln">  98</span>  msgBadChoice <span class="d">BYTE</span> <span class="s">&quot;&gt;&gt; Invalid choice. Please press a key from 1 to 6.&quot;</span>,0
+<span class="ln">  99</span>  
+<span class="ln"> 100</span>  msgBalance   <span class="d">BYTE</span> <span class="s">&quot;Current balance: Rs. &quot;</span>,0
+<span class="ln"> 101</span>  msgAccount   <span class="d">BYTE</span> <span class="s">&quot;Account number : &quot;</span>,0
+<span class="ln"> 102</span>  
+<span class="ln"> 103</span>  promptWdr    <span class="d">BYTE</span> <span class="s">&quot;Enter amount to withdraw (multiple of 500): Rs. &quot;</span>,0
+<span class="ln"> 104</span>  msgNotPos    <span class="d">BYTE</span> <span class="s">&quot;&gt;&gt; Amount must be greater than zero.&quot;</span>,0
+<span class="ln"> 105</span>  msgOverLimit <span class="d">BYTE</span> <span class="s">&quot;&gt;&gt; Amount exceeds the per-transaction limit of Rs. &quot;</span>,0
+<span class="ln"> 106</span>  msgNotMult   <span class="d">BYTE</span> <span class="s">&quot;&gt;&gt; Amount must be a multiple of Rs. 500.&quot;</span>,0
+<span class="ln"> 107</span>  msgNoFunds   <span class="d">BYTE</span> <span class="s">&quot;&gt;&gt; Insufficient balance. Transaction cancelled.&quot;</span>,0
+<span class="ln"> 108</span>  msgWdrOk     <span class="d">BYTE</span> <span class="s">&quot;&gt;&gt; Please collect your cash.&quot;</span>,0
+<span class="ln"> 109</span>  msgNotes     <span class="d">BYTE</span> <span class="s">&quot;Notes dispensed:&quot;</span>,0
+<span class="ln"> 110</span>  noteRs       <span class="d">BYTE</span> <span class="s">&quot;   Rs. &quot;</span>,0
+<span class="ln"> 111</span>  noteTimes    <span class="d">BYTE</span> <span class="s">&quot; x &quot;</span>,0
+<span class="ln"> 112</span>  noteEquals   <span class="d">BYTE</span> <span class="s">&quot; = Rs. &quot;</span>,0
+<span class="ln"> 113</span>  
+<span class="ln"> 114</span>  promptDep    <span class="d">BYTE</span> <span class="s">&quot;Enter amount to deposit: Rs. &quot;</span>,0
+<span class="ln"> 115</span>  msgDepOk     <span class="d">BYTE</span> <span class="s">&quot;&gt;&gt; Deposit successful.&quot;</span>,0
+<span class="ln"> 116</span>  msgTooBig    <span class="d">BYTE</span> <span class="s">&quot;&gt;&gt; Balance would overflow. Deposit rejected.&quot;</span>,0
+<span class="ln"> 117</span>  
+<span class="ln"> 118</span>  promptOldPin <span class="d">BYTE</span> <span class="s">&quot;Enter current PIN: &quot;</span>,0
+<span class="ln"> 119</span>  promptNewPin <span class="d">BYTE</span> <span class="s">&quot;Enter new 4-digit PIN (1000-9999): &quot;</span>,0
+<span class="ln"> 120</span>  promptConPin <span class="d">BYTE</span> <span class="s">&quot;Re-enter new PIN to confirm: &quot;</span>,0
+<span class="ln"> 121</span>  msgPinWrong  <span class="d">BYTE</span> <span class="s">&quot;&gt;&gt; Current PIN is incorrect.&quot;</span>,0
+<span class="ln"> 122</span>  msgPinRange  <span class="d">BYTE</span> <span class="s">&quot;&gt;&gt; New PIN must be a 4-digit number (1000-9999).&quot;</span>,0
+<span class="ln"> 123</span>  msgPinSame   <span class="d">BYTE</span> <span class="s">&quot;&gt;&gt; New PIN must be different from the old PIN.&quot;</span>,0
+<span class="ln"> 124</span>  msgPinNoMatch <span class="d">BYTE</span> <span class="s">&quot;&gt;&gt; PINs do not match. PIN not changed.&quot;</span>,0
+<span class="ln"> 125</span>  msgPinOk     <span class="d">BYTE</span> <span class="s">&quot;&gt;&gt; PIN changed successfully.&quot;</span>,0
+<span class="ln"> 126</span>  
+<span class="ln"> 127</span>  sumHead      <span class="d">BYTE</span> <span class="s">&quot;------------- SESSION SUMMARY -------------&quot;</span>,0
+<span class="ln"> 128</span>  sumCount     <span class="d">BYTE</span> <span class="s">&quot;Transactions this session: &quot;</span>,0
+<span class="ln"> 129</span>  sumNone      <span class="d">BYTE</span> <span class="s">&quot;  (no transactions yet)&quot;</span>,0
+<span class="ln"> 130</span>  sumDot       <span class="d">BYTE</span> <span class="s">&quot;. &quot;</span>,0
+<span class="ln"> 131</span>  lblDeposit   <span class="d">BYTE</span> <span class="s">&quot;Deposit     Rs. &quot;</span>,0
+<span class="ln"> 132</span>  lblWithdraw  <span class="d">BYTE</span> <span class="s">&quot;Withdrawal  Rs. &quot;</span>,0
+<span class="ln"> 133</span>  lblPin       <span class="d">BYTE</span> <span class="s">&quot;PIN changed&quot;</span>,0
+<span class="ln"> 134</span>  sumTotDep    <span class="d">BYTE</span> <span class="s">&quot;Total deposited : Rs. &quot;</span>,0
+<span class="ln"> 135</span>  sumTotWdr    <span class="d">BYTE</span> <span class="s">&quot;Total withdrawn : Rs. &quot;</span>,0
+<span class="ln"> 136</span>  sumNetPlus   <span class="d">BYTE</span> <span class="s">&quot;Net change      : +Rs. &quot;</span>,0
+<span class="ln"> 137</span>  sumNetMinus  <span class="d">BYTE</span> <span class="s">&quot;Net change      : -Rs. &quot;</span>,0
+<span class="ln"> 138</span>  msgLogFull   <span class="d">BYTE</span> <span class="s">&quot;(Log is full: this entry is not shown in the summary.)&quot;</span>,0
+<span class="ln"> 139</span>  promptSwitch <span class="d">BYTE</span> <span class="s">&quot;Press L to log out / switch account, any other key to go back: &quot;</span>,0
+<span class="ln"> 140</span>  msgLoggedOut <span class="d">BYTE</span> <span class="s">&quot;&gt;&gt; Logged out. Card ejected.&quot;</span>,0
+<span class="ln"> 141</span>  msgGoodbye   <span class="d">BYTE</span> <span class="s">&quot;Thank you for using Mini ATM. Goodbye!&quot;</span>,0
+<span class="ln"> 142</span>  
+<span class="ln"> 143</span>  <span class="c">;=====================================================================</span>
+<span class="ln"> 144</span>  .code
+<span class="ln"> 145</span>  <span class="c">;=====================================================================</span>
+<span class="ln"> 146</span>  
+<span class="ln"> 147</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln"> 148</span>  <span class="c">; main</span>
+<span class="ln"> 149</span>  <span class="c">; Program entry point. Shows the banner, logs a user in, runs the</span>
+<span class="ln"> 150</span>  <span class="c">; menu, and repeats when the user switches account.</span>
+<span class="ln"> 151</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln"> 152</span>  main <span class="d">PROC</span>
+<span class="ln"> 153</span>  <span class="l">LoginAgain:</span>
+<span class="ln"> 154</span>      <span class="k">call</span> ShowBanner             <span class="c">; title + list of accounts</span>
+<span class="ln"> 155</span>      <span class="k">call</span> Login                  <span class="c">; EAX = 1 logged in, 0 = user wants exit</span>
+<span class="ln"> 156</span>      <span class="k">cmp</span>  eax, 0
+<span class="ln"> 157</span>      <span class="k">je</span>   ExitProgram            <span class="c">; ZF=1 -&gt; user entered 0 -&gt; quit</span>
+<span class="ln"> 158</span>  
+<span class="ln"> 159</span>      <span class="k">call</span> ResetSession           <span class="c">; clear the log for the new user</span>
+<span class="ln"> 160</span>      <span class="k">call</span> MenuLoop               <span class="c">; EAX = 1 switch account, 0 = exit</span>
+<span class="ln"> 161</span>      <span class="k">cmp</span>  eax, 1
+<span class="ln"> 162</span>      <span class="k">je</span>   LoginAgain             <span class="c">; go back to login for another card</span>
+<span class="ln"> 163</span>  
+<span class="ln"> 164</span>  <span class="l">ExitProgram:</span>
+<span class="ln"> 165</span>      <span class="k">call</span> Crlf
+<span class="ln"> 166</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> msgGoodbye
+<span class="ln"> 167</span>      <span class="k">call</span> WriteString
+<span class="ln"> 168</span>      <span class="k">call</span> Crlf
+<span class="ln"> 169</span>      <span class="k">exit</span>                        <span class="c">; Irvine32 macro -&gt; ExitProcess</span>
+<span class="ln"> 170</span>  main <span class="d">ENDP</span>
+<span class="ln"> 171</span>  
+<span class="ln"> 172</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln"> 173</span>  <span class="c">; ShowBanner</span>
+<span class="ln"> 174</span>  <span class="c">; Clears the screen, prints the title, the ATM ID, and every account</span>
+<span class="ln"> 175</span>  <span class="c">; with its Active/Locked status (walks two arrays with pointers).</span>
+<span class="ln"> 176</span>  <span class="c">; Receives: nothing      Returns: nothing</span>
+<span class="ln"> 177</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln"> 178</span>  ShowBanner <span class="d">PROC</span>
+<span class="ln"> 179</span>      <span class="k">push</span> eax
+<span class="ln"> 180</span>      <span class="k">push</span> ecx
+<span class="ln"> 181</span>      <span class="k">push</span> edx
+<span class="ln"> 182</span>      <span class="k">push</span> esi
+<span class="ln"> 183</span>      <span class="k">push</span> edi
+<span class="ln"> 184</span>  
+<span class="ln"> 185</span>      <span class="k">call</span> Clrscr
+<span class="ln"> 186</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> lineStr
+<span class="ln"> 187</span>      <span class="k">call</span> WriteString
+<span class="ln"> 188</span>      <span class="k">call</span> Crlf
+<span class="ln"> 189</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> titleStr
+<span class="ln"> 190</span>      <span class="k">call</span> WriteString
+<span class="ln"> 191</span>      <span class="k">call</span> Crlf
+<span class="ln"> 192</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> groupStr
+<span class="ln"> 193</span>      <span class="k">call</span> WriteString
+<span class="ln"> 194</span>      <span class="k">call</span> Crlf
+<span class="ln"> 195</span>  
+<span class="ln"> 196</span>      <span class="c">; ATM ID is a WORD: clear EAX first, then load into AX (16-bit)</span>
+<span class="ln"> 197</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> atmIdStr
+<span class="ln"> 198</span>      <span class="k">call</span> WriteString
+<span class="ln"> 199</span>      <span class="k">xor</span>  eax, eax               <span class="c">; EAX = 0 (XOR a register with itself)</span>
+<span class="ln"> 200</span>      <span class="k">mov</span>  ax, atmId              <span class="c">; AX = 0207h, upper half stays 0</span>
+<span class="ln"> 201</span>      <span class="k">call</span> WriteHex               <span class="c">; prints 00000207</span>
+<span class="ln"> 202</span>      <span class="k">call</span> Crlf
+<span class="ln"> 203</span>  
+<span class="ln"> 204</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> lineStr
+<span class="ln"> 205</span>      <span class="k">call</span> WriteString
+<span class="ln"> 206</span>      <span class="k">call</span> Crlf
+<span class="ln"> 207</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> accListStr
+<span class="ln"> 208</span>      <span class="k">call</span> WriteString
+<span class="ln"> 209</span>      <span class="k">call</span> Crlf
+<span class="ln"> 210</span>  
+<span class="ln"> 211</span>      <span class="c">; Walk both arrays with pointers (indirect addressing)</span>
+<span class="ln"> 212</span>      <span class="k">mov</span>  ecx, <span class="d">LENGTHOF</span> accNumbers   <span class="c">; ECX = 3 -&gt; loop counter</span>
+<span class="ln"> 213</span>      <span class="k">mov</span>  esi, <span class="d">OFFSET</span> accNumbers     <span class="c">; ESI -&gt; first DWORD</span>
+<span class="ln"> 214</span>      <span class="k">mov</span>  edi, <span class="d">OFFSET</span> accStatus      <span class="c">; EDI -&gt; first BYTE</span>
+<span class="ln"> 215</span>  <span class="l">ListLoop:</span>
+<span class="ln"> 216</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> accLabel
+<span class="ln"> 217</span>      <span class="k">call</span> WriteString
+<span class="ln"> 218</span>      <span class="k">mov</span>  eax, [esi]                 <span class="c">; indirect: value ESI points to</span>
+<span class="ln"> 219</span>      <span class="k">call</span> WriteDec
+<span class="ln"> 220</span>  
+<span class="ln"> 221</span>      <span class="k">mov</span>  al, [edi]                  <span class="c">; status byte of this account</span>
+<span class="ln"> 222</span>      <span class="k">and</span>  al, ACTIVE_FLAG            <span class="c">; keep only bit 0 (ZF=1 if 0)</span>
+<span class="ln"> 223</span>      <span class="k">jz</span>   ListLocked
+<span class="ln"> 224</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> activeStr
+<span class="ln"> 225</span>      <span class="k">jmp</span>  ListPrint
+<span class="ln"> 226</span>  <span class="l">ListLocked:</span>
+<span class="ln"> 227</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> lockedStr
+<span class="ln"> 228</span>  <span class="l">ListPrint:</span>
+<span class="ln"> 229</span>      <span class="k">call</span> WriteString
+<span class="ln"> 230</span>      <span class="k">call</span> Crlf
+<span class="ln"> 231</span>  
+<span class="ln"> 232</span>      <span class="k">add</span>  esi, <span class="d">TYPE</span> accNumbers       <span class="c">; next DWORD (+4 bytes)</span>
+<span class="ln"> 233</span>      <span class="k">add</span>  edi, <span class="d">TYPE</span> accStatus        <span class="c">; next BYTE  (+1 byte)</span>
+<span class="ln"> 234</span>      <span class="k">loop</span> ListLoop                   <span class="c">; ECX--, repeat while ECX != 0</span>
+<span class="ln"> 235</span>  
+<span class="ln"> 236</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> lineStr
+<span class="ln"> 237</span>      <span class="k">call</span> WriteString
+<span class="ln"> 238</span>      <span class="k">call</span> Crlf
+<span class="ln"> 239</span>  
+<span class="ln"> 240</span>      <span class="k">pop</span>  edi
+<span class="ln"> 241</span>      <span class="k">pop</span>  esi
+<span class="ln"> 242</span>      <span class="k">pop</span>  edx
+<span class="ln"> 243</span>      <span class="k">pop</span>  ecx
+<span class="ln"> 244</span>      <span class="k">pop</span>  eax
+<span class="ln"> 245</span>      <span class="k">ret</span>
+<span class="ln"> 246</span>  ShowBanner <span class="d">ENDP</span>
+<span class="ln"> 247</span>  
+<span class="ln"> 248</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln"> 249</span>  <span class="c">; Login</span>
+<span class="ln"> 250</span>  <span class="c">; Asks for an account number and PIN. Allows MAX_ATTEMPTS PIN tries,</span>
+<span class="ln"> 251</span>  <span class="c">; then locks the account (clears its ACTIVE bit) for this session.</span>
+<span class="ln"> 252</span>  <span class="c">; Receives: nothing</span>
+<span class="ln"> 253</span>  <span class="c">; Returns : EAX = 1 if login succeeded (curIdx is set)</span>
+<span class="ln"> 254</span>  <span class="c">;           EAX = 0 if the user entered 0 to exit</span>
+<span class="ln"> 255</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln"> 256</span>  Login <span class="d">PROC</span>
+<span class="ln"> 257</span>      <span class="k">push</span> ebx
+<span class="ln"> 258</span>      <span class="k">push</span> ecx
+<span class="ln"> 259</span>      <span class="k">push</span> edx
+<span class="ln"> 260</span>      <span class="k">push</span> esi
+<span class="ln"> 261</span>  
+<span class="ln"> 262</span>  <span class="l">AskAccount:</span>
+<span class="ln"> 263</span>      <span class="k">call</span> Crlf
+<span class="ln"> 264</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> promptAcc
+<span class="ln"> 265</span>      <span class="k">call</span> WriteString
+<span class="ln"> 266</span>      <span class="k">call</span> ReadInt                <span class="c">; EAX = number typed, OF=1 if invalid</span>
+<span class="ln"> 267</span>      <span class="k">jo</span>   AccBadInput            <span class="c">; not a number</span>
+<span class="ln"> 268</span>      <span class="k">cmp</span>  eax, 0
+<span class="ln"> 269</span>      <span class="k">je</span>   LoginQuit              <span class="c">; 0 means &quot;exit program&quot;</span>
+<span class="ln"> 270</span>  
+<span class="ln"> 271</span>      <span class="k">call</span> FindAccount            <span class="c">; EAX = index, or -1 if not found</span>
+<span class="ln"> 272</span>      <span class="k">cmp</span>  eax, -1
+<span class="ln"> 273</span>      <span class="k">je</span>   AccNotFound
+<span class="ln"> 274</span>      <span class="k">mov</span>  ebx, eax               <span class="c">; EBX = index of this account</span>
+<span class="ln"> 275</span>  
+<span class="ln"> 276</span>      <span class="c">; Is the account still active? Test bit 0 of its status byte.</span>
+<span class="ln"> 277</span>      <span class="k">mov</span>  al, accStatus[ebx]     <span class="c">; indexed addressing on a BYTE array</span>
+<span class="ln"> 278</span>      <span class="k">and</span>  al, ACTIVE_FLAG
+<span class="ln"> 279</span>      <span class="k">jz</span>   AccLocked              <span class="c">; bit 0 = 0 -&gt; locked</span>
+<span class="ln"> 280</span>  
+<span class="ln"> 281</span>      <span class="c">; ---- PIN check with a limited number of attempts ----</span>
+<span class="ln"> 282</span>      <span class="k">mov</span>  esi, ebx
+<span class="ln"> 283</span>      <span class="k">shl</span>  esi, 2                 <span class="c">; ESI = index * 4 (DWORD offset)</span>
+<span class="ln"> 284</span>      <span class="k">mov</span>  ecx, MAX_ATTEMPTS      <span class="c">; ECX = attempts remaining</span>
+<span class="ln"> 285</span>  <span class="l">AskPin:</span>
+<span class="ln"> 286</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> promptPin
+<span class="ln"> 287</span>      <span class="k">call</span> WriteString
+<span class="ln"> 288</span>      <span class="k">call</span> ReadInt
+<span class="ln"> 289</span>      <span class="k">jo</span>   PinWrong               <span class="c">; non-numeric input counts as wrong</span>
+<span class="ln"> 290</span>      <span class="k">cmp</span>  eax, accPins[esi]      <span class="c">; compare with stored PIN</span>
+<span class="ln"> 291</span>      <span class="k">je</span>   PinOk
+<span class="ln"> 292</span>  
+<span class="ln"> 293</span>  <span class="l">PinWrong:</span>
+<span class="ln"> 294</span>      <span class="k">dec</span>  ecx                    <span class="c">; one attempt used</span>
+<span class="ln"> 295</span>      <span class="k">jz</span>   LockAccount            <span class="c">; ZF=1 -&gt; no attempts left</span>
+<span class="ln"> 296</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> msgWrongPin
+<span class="ln"> 297</span>      <span class="k">call</span> WriteString
+<span class="ln"> 298</span>      <span class="k">mov</span>  eax, ecx
+<span class="ln"> 299</span>      <span class="k">call</span> WriteDec
+<span class="ln"> 300</span>      <span class="k">call</span> Crlf
+<span class="ln"> 301</span>      <span class="k">jmp</span>  AskPin
+<span class="ln"> 302</span>  
+<span class="ln"> 303</span>  <span class="l">LockAccount:</span>
+<span class="ln"> 304</span>      <span class="c">; Clear bit 0 using NOT + AND:  mask = NOT 00000001b = 11111110b</span>
+<span class="ln"> 305</span>      <span class="k">mov</span>  al, ACTIVE_FLAG
+<span class="ln"> 306</span>      <span class="k">not</span>  al                     <span class="c">; AL = 11111110b</span>
+<span class="ln"> 307</span>      <span class="k">and</span>  accStatus[ebx], al     <span class="c">; bit 0 -&gt; 0, other bits unchanged</span>
+<span class="ln"> 308</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> msgNowLocked
+<span class="ln"> 309</span>      <span class="k">call</span> WriteString
+<span class="ln"> 310</span>      <span class="k">call</span> Crlf
+<span class="ln"> 311</span>      <span class="k">jmp</span>  AskAccount
+<span class="ln"> 312</span>  
+<span class="ln"> 313</span>  <span class="l">PinOk:</span>
+<span class="ln"> 314</span>      <span class="k">mov</span>  curIdx, ebx            <span class="c">; remember who is logged in</span>
+<span class="ln"> 315</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> msgWelcome
+<span class="ln"> 316</span>      <span class="k">call</span> WriteString
+<span class="ln"> 317</span>      <span class="k">mov</span>  eax, accNumbers[esi]
+<span class="ln"> 318</span>      <span class="k">call</span> WriteDec
+<span class="ln"> 319</span>      <span class="k">call</span> Crlf
+<span class="ln"> 320</span>      <span class="k">call</span> WaitMsg
+<span class="ln"> 321</span>      <span class="k">mov</span>  eax, 1                 <span class="c">; return &quot;success&quot;</span>
+<span class="ln"> 322</span>      <span class="k">jmp</span>  LoginDone
+<span class="ln"> 323</span>  
+<span class="ln"> 324</span>  <span class="l">AccBadInput:</span>
+<span class="ln"> 325</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> msgBadInput
+<span class="ln"> 326</span>      <span class="k">call</span> WriteString
+<span class="ln"> 327</span>      <span class="k">call</span> Crlf
+<span class="ln"> 328</span>      <span class="k">jmp</span>  AskAccount
+<span class="ln"> 329</span>  <span class="l">AccNotFound:</span>
+<span class="ln"> 330</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> msgNotFound
+<span class="ln"> 331</span>      <span class="k">call</span> WriteString
+<span class="ln"> 332</span>      <span class="k">call</span> Crlf
+<span class="ln"> 333</span>      <span class="k">jmp</span>  AskAccount
+<span class="ln"> 334</span>  <span class="l">AccLocked:</span>
+<span class="ln"> 335</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> msgIsLocked
+<span class="ln"> 336</span>      <span class="k">call</span> WriteString
+<span class="ln"> 337</span>      <span class="k">call</span> Crlf
+<span class="ln"> 338</span>      <span class="k">jmp</span>  AskAccount
+<span class="ln"> 339</span>  
+<span class="ln"> 340</span>  <span class="l">LoginQuit:</span>
+<span class="ln"> 341</span>      <span class="k">mov</span>  eax, 0                 <span class="c">; return &quot;exit&quot;</span>
+<span class="ln"> 342</span>  <span class="l">LoginDone:</span>
+<span class="ln"> 343</span>      <span class="k">pop</span>  esi
+<span class="ln"> 344</span>      <span class="k">pop</span>  edx
+<span class="ln"> 345</span>      <span class="k">pop</span>  ecx
+<span class="ln"> 346</span>      <span class="k">pop</span>  ebx
+<span class="ln"> 347</span>      <span class="k">ret</span>
+<span class="ln"> 348</span>  Login <span class="d">ENDP</span>
+<span class="ln"> 349</span>  
+<span class="ln"> 350</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln"> 351</span>  <span class="c">; FindAccount</span>
+<span class="ln"> 352</span>  <span class="c">; Linear search of accNumbers using a conditional loop (LOOPNE).</span>
+<span class="ln"> 353</span>  <span class="c">; Receives: EAX = account number to search for</span>
+<span class="ln"> 354</span>  <span class="c">; Returns : EAX = index (0..n-1) if found, otherwise -1</span>
+<span class="ln"> 355</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln"> 356</span>  FindAccount <span class="d">PROC</span>
+<span class="ln"> 357</span>      <span class="k">push</span> ebx
+<span class="ln"> 358</span>      <span class="k">push</span> ecx
+<span class="ln"> 359</span>  
+<span class="ln"> 360</span>      <span class="k">mov</span>  ecx, <span class="d">LENGTHOF</span> accNumbers   <span class="c">; number of elements</span>
+<span class="ln"> 361</span>      <span class="k">mov</span>  ebx, -1                    <span class="c">; index starts before element 0</span>
+<span class="ln"> 362</span>  <span class="l">SearchLoop:</span>
+<span class="ln"> 363</span>      <span class="k">inc</span>  ebx                        <span class="c">; next index</span>
+<span class="ln"> 364</span>      <span class="k">cmp</span>  eax, accNumbers[ebx * <span class="d">TYPE</span> accNumbers]  <span class="c">; scaled indexing</span>
+<span class="ln"> 365</span>      <span class="k">loopne</span> SearchLoop               <span class="c">; ECX--, repeat if ECX!=0 AND ZF=0</span>
+<span class="ln"> 366</span>      <span class="k">jne</span>  NotFoundRet                <span class="c">; ZF still from CMP: 0 = no match</span>
+<span class="ln"> 367</span>  
+<span class="ln"> 368</span>      <span class="k">mov</span>  eax, ebx                   <span class="c">; found: return index</span>
+<span class="ln"> 369</span>      <span class="k">jmp</span>  FindDone
+<span class="ln"> 370</span>  <span class="l">NotFoundRet:</span>
+<span class="ln"> 371</span>      <span class="k">mov</span>  eax, -1
+<span class="ln"> 372</span>  <span class="l">FindDone:</span>
+<span class="ln"> 373</span>      <span class="k">pop</span>  ecx
+<span class="ln"> 374</span>      <span class="k">pop</span>  ebx
+<span class="ln"> 375</span>      <span class="k">ret</span>
+<span class="ln"> 376</span>  FindAccount <span class="d">ENDP</span>
+<span class="ln"> 377</span>  
+<span class="ln"> 378</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln"> 379</span>  <span class="c">; GetCurOffset</span>
+<span class="ln"> 380</span>  <span class="c">; Turns the logged-in account index into a DWORD byte offset.</span>
+<span class="ln"> 381</span>  <span class="c">; Receives: nothing (uses curIdx)</span>
+<span class="ln"> 382</span>  <span class="c">; Returns : ESI = curIdx * 4</span>
+<span class="ln"> 383</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln"> 384</span>  GetCurOffset <span class="d">PROC</span>
+<span class="ln"> 385</span>      <span class="k">mov</span>  esi, curIdx
+<span class="ln"> 386</span>      <span class="k">shl</span>  esi, 2                 <span class="c">; shift left 2 = multiply by 4</span>
+<span class="ln"> 387</span>      <span class="k">ret</span>
+<span class="ln"> 388</span>  GetCurOffset <span class="d">ENDP</span>
+<span class="ln"> 389</span>  
+<span class="ln"> 390</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln"> 391</span>  <span class="c">; ResetSession</span>
+<span class="ln"> 392</span>  <span class="c">; Clears the transaction log and totals for a newly logged-in user.</span>
+<span class="ln"> 393</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln"> 394</span>  ResetSession <span class="d">PROC</span>
+<span class="ln"> 395</span>      <span class="k">mov</span>  txCount, 0
+<span class="ln"> 396</span>      <span class="k">mov</span>  totalDep, 0
+<span class="ln"> 397</span>      <span class="k">mov</span>  totalWdr, 0
+<span class="ln"> 398</span>      <span class="k">ret</span>
+<span class="ln"> 399</span>  ResetSession <span class="d">ENDP</span>
+<span class="ln"> 400</span>  
+<span class="ln"> 401</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln"> 402</span>  <span class="c">; ShowMenu</span>
+<span class="ln"> 403</span>  <span class="c">; Clears the screen and prints the main menu.</span>
+<span class="ln"> 404</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln"> 405</span>  ShowMenu <span class="d">PROC</span>
+<span class="ln"> 406</span>      <span class="k">push</span> eax
+<span class="ln"> 407</span>      <span class="k">push</span> edx
+<span class="ln"> 408</span>      <span class="k">push</span> esi
+<span class="ln"> 409</span>  
+<span class="ln"> 410</span>      <span class="k">call</span> Clrscr
+<span class="ln"> 411</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> lineStr
+<span class="ln"> 412</span>      <span class="k">call</span> WriteString
+<span class="ln"> 413</span>      <span class="k">call</span> Crlf
+<span class="ln"> 414</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> menuHead
+<span class="ln"> 415</span>      <span class="k">call</span> WriteString
+<span class="ln"> 416</span>      <span class="k">call</span> GetCurOffset
+<span class="ln"> 417</span>      <span class="k">mov</span>  eax, accNumbers[esi]
+<span class="ln"> 418</span>      <span class="k">call</span> WriteDec
+<span class="ln"> 419</span>      <span class="k">call</span> Crlf
+<span class="ln"> 420</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> lineStr
+<span class="ln"> 421</span>      <span class="k">call</span> WriteString
+<span class="ln"> 422</span>      <span class="k">call</span> Crlf
+<span class="ln"> 423</span>  
+<span class="ln"> 424</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> menu1
+<span class="ln"> 425</span>      <span class="k">call</span> WriteString
+<span class="ln"> 426</span>      <span class="k">call</span> Crlf
+<span class="ln"> 427</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> menu2
+<span class="ln"> 428</span>      <span class="k">call</span> WriteString
+<span class="ln"> 429</span>      <span class="k">call</span> Crlf
+<span class="ln"> 430</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> menu3
+<span class="ln"> 431</span>      <span class="k">call</span> WriteString
+<span class="ln"> 432</span>      <span class="k">call</span> Crlf
+<span class="ln"> 433</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> menu4
+<span class="ln"> 434</span>      <span class="k">call</span> WriteString
+<span class="ln"> 435</span>      <span class="k">call</span> Crlf
+<span class="ln"> 436</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> menu5
+<span class="ln"> 437</span>      <span class="k">call</span> WriteString
+<span class="ln"> 438</span>      <span class="k">call</span> Crlf
+<span class="ln"> 439</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> menu6
+<span class="ln"> 440</span>      <span class="k">call</span> WriteString
+<span class="ln"> 441</span>      <span class="k">call</span> Crlf
+<span class="ln"> 442</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> lineStr
+<span class="ln"> 443</span>      <span class="k">call</span> WriteString
+<span class="ln"> 444</span>      <span class="k">call</span> Crlf
+<span class="ln"> 445</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> promptChoice
+<span class="ln"> 446</span>      <span class="k">call</span> WriteString
+<span class="ln"> 447</span>  
+<span class="ln"> 448</span>      <span class="k">pop</span>  esi
+<span class="ln"> 449</span>      <span class="k">pop</span>  edx
+<span class="ln"> 450</span>      <span class="k">pop</span>  eax
+<span class="ln"> 451</span>      <span class="k">ret</span>
+<span class="ln"> 452</span>  ShowMenu <span class="d">ENDP</span>
+<span class="ln"> 453</span>  
+<span class="ln"> 454</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln"> 455</span>  <span class="c">; MenuLoop</span>
+<span class="ln"> 456</span>  <span class="c">; Shows the menu, reads one key, and dispatches to the right feature.</span>
+<span class="ln"> 457</span>  <span class="c">; Loops until the user exits or switches account.</span>
+<span class="ln"> 458</span>  <span class="c">; Receives: nothing</span>
+<span class="ln"> 459</span>  <span class="c">; Returns : EAX = 1 to switch account, EAX = 0 to exit the program</span>
+<span class="ln"> 460</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln"> 461</span>  MenuLoop <span class="d">PROC</span>
+<span class="ln"> 462</span>      <span class="k">push</span> edx
+<span class="ln"> 463</span>  
+<span class="ln"> 464</span>  <span class="l">MenuTop:</span>
+<span class="ln"> 465</span>      <span class="k">call</span> ShowMenu
+<span class="ln"> 466</span>      <span class="k">call</span> ReadChar               <span class="c">; AL = ASCII code of the key pressed</span>
+<span class="ln"> 467</span>      <span class="k">call</span> WriteChar              <span class="c">; echo the key</span>
+<span class="ln"> 468</span>      <span class="k">call</span> Crlf
+<span class="ln"> 469</span>      <span class="k">call</span> Crlf
+<span class="ln"> 470</span>      <span class="k">sub</span>  al, &#x27;0&#x27;                <span class="c">; ASCII &#x27;1&#x27;..&#x27;6&#x27; -&gt; number 1..6</span>
+<span class="ln"> 471</span>  
+<span class="ln"> 472</span>      <span class="c">; Range check with UNSIGNED jumps: anything outside 1..6 is bad</span>
+<span class="ln"> 473</span>      <span class="k">cmp</span>  al, 1
+<span class="ln"> 474</span>      <span class="k">jb</span>   BadChoice              <span class="c">; below 1 (CF=1)</span>
+<span class="ln"> 475</span>      <span class="k">cmp</span>  al, 6
+<span class="ln"> 476</span>      <span class="k">ja</span>   BadChoice              <span class="c">; above 6</span>
+<span class="ln"> 477</span>  
+<span class="ln"> 478</span>      <span class="k">cmp</span>  al, 1
+<span class="ln"> 479</span>      <span class="k">je</span>   DoBalance
+<span class="ln"> 480</span>      <span class="k">cmp</span>  al, 2
+<span class="ln"> 481</span>      <span class="k">je</span>   DoWithdraw
+<span class="ln"> 482</span>      <span class="k">cmp</span>  al, 3
+<span class="ln"> 483</span>      <span class="k">je</span>   DoDeposit
+<span class="ln"> 484</span>      <span class="k">cmp</span>  al, 4
+<span class="ln"> 485</span>      <span class="k">je</span>   DoChangePin
+<span class="ln"> 486</span>      <span class="k">cmp</span>  al, 5
+<span class="ln"> 487</span>      <span class="k">je</span>   DoSummary
+<span class="ln"> 488</span>      <span class="k">jmp</span>  DoExit                 <span class="c">; only 6 is left</span>
+<span class="ln"> 489</span>  
+<span class="ln"> 490</span>  <span class="l">DoBalance:</span>
+<span class="ln"> 491</span>      <span class="k">call</span> BalanceInquiry
+<span class="ln"> 492</span>      <span class="k">jmp</span>  PauseMenu
+<span class="ln"> 493</span>  <span class="l">DoWithdraw:</span>
+<span class="ln"> 494</span>      <span class="k">call</span> Withdraw
+<span class="ln"> 495</span>      <span class="k">jmp</span>  PauseMenu
+<span class="ln"> 496</span>  <span class="l">DoDeposit:</span>
+<span class="ln"> 497</span>      <span class="k">call</span> Deposit
+<span class="ln"> 498</span>      <span class="k">jmp</span>  PauseMenu
+<span class="ln"> 499</span>  <span class="l">DoChangePin:</span>
+<span class="ln"> 500</span>      <span class="k">call</span> ChangePin
+<span class="ln"> 501</span>      <span class="k">jmp</span>  PauseMenu
+<span class="ln"> 502</span>  <span class="l">DoSummary:</span>
+<span class="ln"> 503</span>      <span class="k">call</span> SessionSummary         <span class="c">; EAX = 1 if user pressed L</span>
+<span class="ln"> 504</span>      <span class="k">cmp</span>  eax, 1
+<span class="ln"> 505</span>      <span class="k">je</span>   SwitchAccount
+<span class="ln"> 506</span>      <span class="k">jmp</span>  MenuTop                <span class="c">; SessionSummary already paused</span>
+<span class="ln"> 507</span>  <span class="l">BadChoice:</span>
+<span class="ln"> 508</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> msgBadChoice
+<span class="ln"> 509</span>      <span class="k">call</span> WriteString
+<span class="ln"> 510</span>      <span class="k">call</span> Crlf
+<span class="ln"> 511</span>  <span class="l">PauseMenu:</span>
+<span class="ln"> 512</span>      <span class="k">call</span> Crlf
+<span class="ln"> 513</span>      <span class="k">call</span> WaitMsg                <span class="c">; &quot;Press any key to continue...&quot;</span>
+<span class="ln"> 514</span>      <span class="k">jmp</span>  MenuTop
+<span class="ln"> 515</span>  
+<span class="ln"> 516</span>  <span class="l">SwitchAccount:</span>
+<span class="ln"> 517</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> msgLoggedOut
+<span class="ln"> 518</span>      <span class="k">call</span> WriteString
+<span class="ln"> 519</span>      <span class="k">call</span> Crlf
+<span class="ln"> 520</span>      <span class="k">call</span> WaitMsg
+<span class="ln"> 521</span>      <span class="k">mov</span>  eax, 1                 <span class="c">; return &quot;switch account&quot;</span>
+<span class="ln"> 522</span>      <span class="k">jmp</span>  MenuDone
+<span class="ln"> 523</span>  <span class="l">DoExit:</span>
+<span class="ln"> 524</span>      <span class="k">mov</span>  eax, 0                 <span class="c">; return &quot;exit program&quot;</span>
+<span class="ln"> 525</span>  <span class="l">MenuDone:</span>
+<span class="ln"> 526</span>      <span class="k">pop</span>  edx
+<span class="ln"> 527</span>      <span class="k">ret</span>
+<span class="ln"> 528</span>  MenuLoop <span class="d">ENDP</span>
+<span class="ln"> 529</span>  
+<span class="ln"> 530</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln"> 531</span>  <span class="c">; ShowBalance</span>
+<span class="ln"> 532</span>  <span class="c">; Prints &quot;Current balance: Rs. N&quot; for the logged-in account.</span>
+<span class="ln"> 533</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln"> 534</span>  ShowBalance <span class="d">PROC</span>
+<span class="ln"> 535</span>      <span class="k">push</span> eax
+<span class="ln"> 536</span>      <span class="k">push</span> edx
+<span class="ln"> 537</span>      <span class="k">push</span> esi
+<span class="ln"> 538</span>  
+<span class="ln"> 539</span>      <span class="k">call</span> GetCurOffset
+<span class="ln"> 540</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> msgBalance
+<span class="ln"> 541</span>      <span class="k">call</span> WriteString
+<span class="ln"> 542</span>      <span class="k">mov</span>  eax, accBalance[esi]   <span class="c">; indexed addressing</span>
+<span class="ln"> 543</span>      <span class="k">call</span> WriteDec
+<span class="ln"> 544</span>      <span class="k">call</span> Crlf
+<span class="ln"> 545</span>  
+<span class="ln"> 546</span>      <span class="k">pop</span>  esi
+<span class="ln"> 547</span>      <span class="k">pop</span>  edx
+<span class="ln"> 548</span>      <span class="k">pop</span>  eax
+<span class="ln"> 549</span>      <span class="k">ret</span>
+<span class="ln"> 550</span>  ShowBalance <span class="d">ENDP</span>
+<span class="ln"> 551</span>  
+<span class="ln"> 552</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln"> 553</span>  <span class="c">; BalanceInquiry   (Menu option 1)</span>
+<span class="ln"> 554</span>  <span class="c">; Shows the account number and its current balance.</span>
+<span class="ln"> 555</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln"> 556</span>  BalanceInquiry <span class="d">PROC</span>
+<span class="ln"> 557</span>      <span class="k">push</span> eax
+<span class="ln"> 558</span>      <span class="k">push</span> edx
+<span class="ln"> 559</span>      <span class="k">push</span> esi
+<span class="ln"> 560</span>  
+<span class="ln"> 561</span>      <span class="k">call</span> GetCurOffset
+<span class="ln"> 562</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> msgAccount
+<span class="ln"> 563</span>      <span class="k">call</span> WriteString
+<span class="ln"> 564</span>      <span class="k">mov</span>  eax, accNumbers[esi]
+<span class="ln"> 565</span>      <span class="k">call</span> WriteDec
+<span class="ln"> 566</span>      <span class="k">call</span> Crlf
+<span class="ln"> 567</span>      <span class="k">call</span> ShowBalance
+<span class="ln"> 568</span>  
+<span class="ln"> 569</span>      <span class="k">pop</span>  esi
+<span class="ln"> 570</span>      <span class="k">pop</span>  edx
+<span class="ln"> 571</span>      <span class="k">pop</span>  eax
+<span class="ln"> 572</span>      <span class="k">ret</span>
+<span class="ln"> 573</span>  BalanceInquiry <span class="d">ENDP</span>
+<span class="ln"> 574</span>  
+<span class="ln"> 575</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln"> 576</span>  <span class="c">; Withdraw   (Menu option 2)</span>
+<span class="ln"> 577</span>  <span class="c">; Validates the amount (positive, within limit, multiple of 500,</span>
+<span class="ln"> 578</span>  <span class="c">; enough balance), subtracts it with SUB, logs it, shows the notes</span>
+<span class="ln"> 579</span>  <span class="c">; dispensed and the remaining balance.</span>
+<span class="ln"> 580</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln"> 581</span>  Withdraw <span class="d">PROC</span>
+<span class="ln"> 582</span>      <span class="k">push</span> eax
+<span class="ln"> 583</span>      <span class="k">push</span> ebx
+<span class="ln"> 584</span>      <span class="k">push</span> ecx
+<span class="ln"> 585</span>      <span class="k">push</span> edx
+<span class="ln"> 586</span>      <span class="k">push</span> esi
+<span class="ln"> 587</span>  
+<span class="ln"> 588</span>      <span class="k">call</span> ShowBalance
+<span class="ln"> 589</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> promptWdr
+<span class="ln"> 590</span>      <span class="k">call</span> WriteString
+<span class="ln"> 591</span>      <span class="k">call</span> ReadInt                <span class="c">; EAX = amount (signed)</span>
+<span class="ln"> 592</span>      <span class="k">jo</span>   WdrBadInput
+<span class="ln"> 593</span>  
+<span class="ln"> 594</span>      <span class="k">cmp</span>  eax, 0
+<span class="ln"> 595</span>      <span class="k">jle</span>  WdrNotPositive         <span class="c">; signed jump: rejects 0 and negatives</span>
+<span class="ln"> 596</span>      <span class="k">cmp</span>  eax, MAX_WITHDRAW
+<span class="ln"> 597</span>      <span class="k">jg</span>   WdrOverLimit
+<span class="ln"> 598</span>  
+<span class="ln"> 599</span>      <span class="c">; Must be a multiple of NOTE_UNIT: check remainder of a division</span>
+<span class="ln"> 600</span>      <span class="k">mov</span>  ebx, eax               <span class="c">; save amount (DIV overwrites EAX)</span>
+<span class="ln"> 601</span>      <span class="k">mov</span>  edx, 0                 <span class="c">; EDX:EAX is the dividend -&gt; clear EDX</span>
+<span class="ln"> 602</span>      <span class="k">mov</span>  ecx, NOTE_UNIT
+<span class="ln"> 603</span>      <span class="k">div</span>  ecx                    <span class="c">; EAX = quotient, EDX = remainder</span>
+<span class="ln"> 604</span>      <span class="k">cmp</span>  edx, 0
+<span class="ln"> 605</span>      <span class="k">jne</span>  WdrNotMultiple
+<span class="ln"> 606</span>      <span class="k">mov</span>  eax, ebx               <span class="c">; restore amount</span>
+<span class="ln"> 607</span>  
+<span class="ln"> 608</span>      <span class="k">call</span> GetCurOffset
+<span class="ln"> 609</span>      <span class="k">cmp</span>  eax, accBalance[esi]
+<span class="ln"> 610</span>      <span class="k">ja</span>   WdrNoFunds             <span class="c">; unsigned: amount &gt; balance</span>
+<span class="ln"> 611</span>  
+<span class="ln"> 612</span>      <span class="k">sub</span>  accBalance[esi], eax   <span class="c">; balance = balance - amount</span>
+<span class="ln"> 613</span>      <span class="k">add</span>  totalWdr, eax          <span class="c">; session total</span>
+<span class="ln"> 614</span>  
+<span class="ln"> 615</span>      <span class="c">; log the transaction: AL = type, EBX = amount</span>
+<span class="ln"> 616</span>      <span class="k">mov</span>  ebx, eax
+<span class="ln"> 617</span>      <span class="k">mov</span>  al, &#x27;W&#x27;
+<span class="ln"> 618</span>      <span class="k">call</span> LogTransaction
+<span class="ln"> 619</span>  
+<span class="ln"> 620</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> msgWdrOk
+<span class="ln"> 621</span>      <span class="k">call</span> WriteString
+<span class="ln"> 622</span>      <span class="k">call</span> Crlf
+<span class="ln"> 623</span>      <span class="k">mov</span>  eax, ebx               <span class="c">; EAX = amount for ShowDenominations</span>
+<span class="ln"> 624</span>      <span class="k">call</span> ShowDenominations
+<span class="ln"> 625</span>      <span class="k">call</span> ShowBalance
+<span class="ln"> 626</span>      <span class="k">jmp</span>  WdrDone
+<span class="ln"> 627</span>  
+<span class="ln"> 628</span>  <span class="l">WdrBadInput:</span>
+<span class="ln"> 629</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> msgBadInput
+<span class="ln"> 630</span>      <span class="k">jmp</span>  WdrError
+<span class="ln"> 631</span>  <span class="l">WdrNotPositive:</span>
+<span class="ln"> 632</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> msgNotPos
+<span class="ln"> 633</span>      <span class="k">jmp</span>  WdrError
+<span class="ln"> 634</span>  <span class="l">WdrNotMultiple:</span>
+<span class="ln"> 635</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> msgNotMult
+<span class="ln"> 636</span>      <span class="k">jmp</span>  WdrError
+<span class="ln"> 637</span>  <span class="l">WdrNoFunds:</span>
+<span class="ln"> 638</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> msgNoFunds
+<span class="ln"> 639</span>      <span class="k">jmp</span>  WdrError
+<span class="ln"> 640</span>  <span class="l">WdrOverLimit:</span>
+<span class="ln"> 641</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> msgOverLimit
+<span class="ln"> 642</span>      <span class="k">call</span> WriteString
+<span class="ln"> 643</span>      <span class="k">mov</span>  eax, MAX_WITHDRAW
+<span class="ln"> 644</span>      <span class="k">call</span> WriteDec
+<span class="ln"> 645</span>      <span class="k">call</span> Crlf
+<span class="ln"> 646</span>      <span class="k">jmp</span>  WdrDone
+<span class="ln"> 647</span>  <span class="l">WdrError:</span>
+<span class="ln"> 648</span>      <span class="k">call</span> WriteString            <span class="c">; EDX already points to the message</span>
+<span class="ln"> 649</span>      <span class="k">call</span> Crlf
+<span class="ln"> 650</span>  <span class="l">WdrDone:</span>
+<span class="ln"> 651</span>      <span class="k">pop</span>  esi
+<span class="ln"> 652</span>      <span class="k">pop</span>  edx
+<span class="ln"> 653</span>      <span class="k">pop</span>  ecx
+<span class="ln"> 654</span>      <span class="k">pop</span>  ebx
+<span class="ln"> 655</span>      <span class="k">pop</span>  eax
+<span class="ln"> 656</span>      <span class="k">ret</span>
+<span class="ln"> 657</span>  Withdraw <span class="d">ENDP</span>
+<span class="ln"> 658</span>  
+<span class="ln"> 659</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln"> 660</span>  <span class="c">; ShowDenominations</span>
+<span class="ln"> 661</span>  <span class="c">; Breaks an amount into 5000 / 1000 / 500 notes using DIV.</span>
+<span class="ln"> 662</span>  <span class="c">; For each note: count = amount / note (EAX), rest = remainder (EDX).</span>
+<span class="ln"> 663</span>  <span class="c">; Receives: EAX = amount (a multiple of 500)</span>
+<span class="ln"> 664</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln"> 665</span>  ShowDenominations <span class="d">PROC</span>
+<span class="ln"> 666</span>      <span class="k">push</span> eax
+<span class="ln"> 667</span>      <span class="k">push</span> ebx
+<span class="ln"> 668</span>      <span class="k">push</span> ecx
+<span class="ln"> 669</span>      <span class="k">push</span> edx
+<span class="ln"> 670</span>      <span class="k">push</span> esi
+<span class="ln"> 671</span>  
+<span class="ln"> 672</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> msgNotes
+<span class="ln"> 673</span>      <span class="k">call</span> WriteString
+<span class="ln"> 674</span>      <span class="k">call</span> Crlf
+<span class="ln"> 675</span>  
+<span class="ln"> 676</span>      <span class="k">mov</span>  ecx, <span class="d">LENGTHOF</span> noteValues   <span class="c">; 3 note types</span>
+<span class="ln"> 677</span>      <span class="k">mov</span>  esi, 0                     <span class="c">; byte offset into noteValues</span>
+<span class="ln"> 678</span>  <span class="l">NoteLoop:</span>
+<span class="ln"> 679</span>      <span class="k">mov</span>  edx, 0                     <span class="c">; clear high half of dividend</span>
+<span class="ln"> 680</span>      <span class="k">div</span>  noteValues[esi]            <span class="c">; EAX = notes, EDX = remainder</span>
+<span class="ln"> 681</span>      <span class="k">cmp</span>  eax, 0
+<span class="ln"> 682</span>      <span class="k">je</span>   NextNote                   <span class="c">; none of this note -&gt; skip</span>
+<span class="ln"> 683</span>  
+<span class="ln"> 684</span>      <span class="k">mov</span>  ebx, eax                   <span class="c">; EBX = note count</span>
+<span class="ln"> 685</span>      <span class="k">push</span> edx                        <span class="c">; save remainder (MUL uses EDX)</span>
+<span class="ln"> 686</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> noteRs
+<span class="ln"> 687</span>      <span class="k">call</span> WriteString
+<span class="ln"> 688</span>      <span class="k">mov</span>  eax, noteValues[esi]
+<span class="ln"> 689</span>      <span class="k">call</span> WriteDec                   <span class="c">; &quot;Rs. 5000&quot;</span>
+<span class="ln"> 690</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> noteTimes
+<span class="ln"> 691</span>      <span class="k">call</span> WriteString
+<span class="ln"> 692</span>      <span class="k">mov</span>  eax, ebx
+<span class="ln"> 693</span>      <span class="k">call</span> WriteDec                   <span class="c">; &quot; x 3&quot;</span>
+<span class="ln"> 694</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> noteEquals
+<span class="ln"> 695</span>      <span class="k">call</span> WriteString
+<span class="ln"> 696</span>      <span class="k">mul</span>  noteValues[esi]            <span class="c">; EDX:EAX = count * note value</span>
+<span class="ln"> 697</span>      <span class="k">call</span> WriteDec                   <span class="c">; &quot; = Rs. 15000&quot;</span>
+<span class="ln"> 698</span>      <span class="k">call</span> Crlf
+<span class="ln"> 699</span>      <span class="k">pop</span>  edx                        <span class="c">; restore remainder</span>
+<span class="ln"> 700</span>  
+<span class="ln"> 701</span>  <span class="l">NextNote:</span>
+<span class="ln"> 702</span>      <span class="k">mov</span>  eax, edx                   <span class="c">; remainder is the new amount</span>
+<span class="ln"> 703</span>      <span class="k">add</span>  esi, <span class="d">TYPE</span> noteValues       <span class="c">; next note (+4 bytes)</span>
+<span class="ln"> 704</span>      <span class="k">loop</span> NoteLoop
+<span class="ln"> 705</span>  
+<span class="ln"> 706</span>      <span class="k">pop</span>  esi
+<span class="ln"> 707</span>      <span class="k">pop</span>  edx
+<span class="ln"> 708</span>      <span class="k">pop</span>  ecx
+<span class="ln"> 709</span>      <span class="k">pop</span>  ebx
+<span class="ln"> 710</span>      <span class="k">pop</span>  eax
+<span class="ln"> 711</span>      <span class="k">ret</span>
+<span class="ln"> 712</span>  ShowDenominations <span class="d">ENDP</span>
+<span class="ln"> 713</span>  
+<span class="ln"> 714</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln"> 715</span>  <span class="c">; Deposit   (Menu option 3)</span>
+<span class="ln"> 716</span>  <span class="c">; Validates a positive amount within the limit, adds it with ADD,</span>
+<span class="ln"> 717</span>  <span class="c">; logs it and shows the new balance.</span>
+<span class="ln"> 718</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln"> 719</span>  Deposit <span class="d">PROC</span>
+<span class="ln"> 720</span>      <span class="k">push</span> eax
+<span class="ln"> 721</span>      <span class="k">push</span> ebx
+<span class="ln"> 722</span>      <span class="k">push</span> edx
+<span class="ln"> 723</span>      <span class="k">push</span> esi
+<span class="ln"> 724</span>  
+<span class="ln"> 725</span>      <span class="k">call</span> ShowBalance
+<span class="ln"> 726</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> promptDep
+<span class="ln"> 727</span>      <span class="k">call</span> WriteString
+<span class="ln"> 728</span>      <span class="k">call</span> ReadInt
+<span class="ln"> 729</span>      <span class="k">jo</span>   DepBadInput
+<span class="ln"> 730</span>      <span class="k">cmp</span>  eax, 0
+<span class="ln"> 731</span>      <span class="k">jle</span>  DepNotPositive         <span class="c">; 0 or negative -&gt; reject</span>
+<span class="ln"> 732</span>      <span class="k">cmp</span>  eax, MAX_DEPOSIT
+<span class="ln"> 733</span>      <span class="k">jg</span>   DepOverLimit
+<span class="ln"> 734</span>  
+<span class="ln"> 735</span>      <span class="k">call</span> GetCurOffset
+<span class="ln"> 736</span>      <span class="k">mov</span>  ebx, accBalance[esi]   <span class="c">; work on a copy first</span>
+<span class="ln"> 737</span>      <span class="k">add</span>  ebx, eax               <span class="c">; new balance</span>
+<span class="ln"> 738</span>      <span class="k">jb</span>   DepTooBig              <span class="c">; JB jumps when CF=1 (unsigned carry)</span>
+<span class="ln"> 739</span>      <span class="k">mov</span>  accBalance[esi], ebx   <span class="c">; safe: store new balance</span>
+<span class="ln"> 740</span>      <span class="k">add</span>  totalDep, eax
+<span class="ln"> 741</span>  
+<span class="ln"> 742</span>      <span class="k">mov</span>  ebx, eax               <span class="c">; EBX = amount for the log</span>
+<span class="ln"> 743</span>      <span class="k">mov</span>  al, &#x27;D&#x27;
+<span class="ln"> 744</span>      <span class="k">call</span> LogTransaction
+<span class="ln"> 745</span>  
+<span class="ln"> 746</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> msgDepOk
+<span class="ln"> 747</span>      <span class="k">call</span> WriteString
+<span class="ln"> 748</span>      <span class="k">call</span> Crlf
+<span class="ln"> 749</span>      <span class="k">call</span> ShowBalance
+<span class="ln"> 750</span>      <span class="k">jmp</span>  DepDone
+<span class="ln"> 751</span>  
+<span class="ln"> 752</span>  <span class="l">DepBadInput:</span>
+<span class="ln"> 753</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> msgBadInput
+<span class="ln"> 754</span>      <span class="k">jmp</span>  DepError
+<span class="ln"> 755</span>  <span class="l">DepNotPositive:</span>
+<span class="ln"> 756</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> msgNotPos
+<span class="ln"> 757</span>      <span class="k">jmp</span>  DepError
+<span class="ln"> 758</span>  <span class="l">DepTooBig:</span>
+<span class="ln"> 759</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> msgTooBig
+<span class="ln"> 760</span>      <span class="k">jmp</span>  DepError
+<span class="ln"> 761</span>  <span class="l">DepOverLimit:</span>
+<span class="ln"> 762</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> msgOverLimit
+<span class="ln"> 763</span>      <span class="k">call</span> WriteString
+<span class="ln"> 764</span>      <span class="k">mov</span>  eax, MAX_DEPOSIT
+<span class="ln"> 765</span>      <span class="k">call</span> WriteDec
+<span class="ln"> 766</span>      <span class="k">call</span> Crlf
+<span class="ln"> 767</span>      <span class="k">jmp</span>  DepDone
+<span class="ln"> 768</span>  <span class="l">DepError:</span>
+<span class="ln"> 769</span>      <span class="k">call</span> WriteString
+<span class="ln"> 770</span>      <span class="k">call</span> Crlf
+<span class="ln"> 771</span>  <span class="l">DepDone:</span>
+<span class="ln"> 772</span>      <span class="k">pop</span>  esi
+<span class="ln"> 773</span>      <span class="k">pop</span>  edx
+<span class="ln"> 774</span>      <span class="k">pop</span>  ebx
+<span class="ln"> 775</span>      <span class="k">pop</span>  eax
+<span class="ln"> 776</span>      <span class="k">ret</span>
+<span class="ln"> 777</span>  Deposit <span class="d">ENDP</span>
+<span class="ln"> 778</span>  
+<span class="ln"> 779</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln"> 780</span>  <span class="c">; ChangePin   (Menu option 4)</span>
+<span class="ln"> 781</span>  <span class="c">; Checks the current PIN, reads a new 4-digit PIN, makes sure it is</span>
+<span class="ln"> 782</span>  <span class="c">; different (XOR) and confirmed, then stores it with XCHG.</span>
+<span class="ln"> 783</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln"> 784</span>  ChangePin <span class="d">PROC</span>
+<span class="ln"> 785</span>      <span class="k">push</span> eax
+<span class="ln"> 786</span>      <span class="k">push</span> ebx
+<span class="ln"> 787</span>      <span class="k">push</span> edx
+<span class="ln"> 788</span>      <span class="k">push</span> esi
+<span class="ln"> 789</span>  
+<span class="ln"> 790</span>      <span class="k">call</span> GetCurOffset
+<span class="ln"> 791</span>  
+<span class="ln"> 792</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> promptOldPin
+<span class="ln"> 793</span>      <span class="k">call</span> WriteString
+<span class="ln"> 794</span>      <span class="k">call</span> ReadInt
+<span class="ln"> 795</span>      <span class="k">jo</span>   CpWrongOld
+<span class="ln"> 796</span>      <span class="k">cmp</span>  eax, accPins[esi]
+<span class="ln"> 797</span>      <span class="k">jne</span>  CpWrongOld
+<span class="ln"> 798</span>  
+<span class="ln"> 799</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> promptNewPin
+<span class="ln"> 800</span>      <span class="k">call</span> WriteString
+<span class="ln"> 801</span>      <span class="k">call</span> ReadInt
+<span class="ln"> 802</span>      <span class="k">jo</span>   CpBadRange
+<span class="ln"> 803</span>      <span class="k">cmp</span>  eax, MIN_PIN
+<span class="ln"> 804</span>      <span class="k">jl</span>   CpBadRange             <span class="c">; less than 1000 -&gt; not 4 digits</span>
+<span class="ln"> 805</span>      <span class="k">cmp</span>  eax, MAX_PIN
+<span class="ln"> 806</span>      <span class="k">jg</span>   CpBadRange             <span class="c">; more than 9999 -&gt; not 4 digits</span>
+<span class="ln"> 807</span>      <span class="k">mov</span>  ebx, eax               <span class="c">; EBX = new PIN</span>
+<span class="ln"> 808</span>  
+<span class="ln"> 809</span>      <span class="c">; XOR of two equal numbers is 0, so ZF=1 means &quot;same PIN&quot;</span>
+<span class="ln"> 810</span>      <span class="k">xor</span>  eax, accPins[esi]
+<span class="ln"> 811</span>      <span class="k">jz</span>   CpSame
+<span class="ln"> 812</span>  
+<span class="ln"> 813</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> promptConPin
+<span class="ln"> 814</span>      <span class="k">call</span> WriteString
+<span class="ln"> 815</span>      <span class="k">call</span> ReadInt
+<span class="ln"> 816</span>      <span class="k">jo</span>   CpNoMatch
+<span class="ln"> 817</span>      <span class="k">cmp</span>  eax, ebx
+<span class="ln"> 818</span>      <span class="k">jne</span>  CpNoMatch
+<span class="ln"> 819</span>  
+<span class="ln"> 820</span>      <span class="k">xchg</span> ebx, accPins[esi]      <span class="c">; store new PIN, EBX = old PIN</span>
+<span class="ln"> 821</span>      <span class="k">mov</span>  ebx, 0                 <span class="c">; amount 0 for a PIN change entry</span>
+<span class="ln"> 822</span>      <span class="k">mov</span>  al, &#x27;P&#x27;
+<span class="ln"> 823</span>      <span class="k">call</span> LogTransaction
+<span class="ln"> 824</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> msgPinOk
+<span class="ln"> 825</span>      <span class="k">jmp</span>  CpPrint
+<span class="ln"> 826</span>  
+<span class="ln"> 827</span>  <span class="l">CpWrongOld:</span>
+<span class="ln"> 828</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> msgPinWrong
+<span class="ln"> 829</span>      <span class="k">jmp</span>  CpPrint
+<span class="ln"> 830</span>  <span class="l">CpBadRange:</span>
+<span class="ln"> 831</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> msgPinRange
+<span class="ln"> 832</span>      <span class="k">jmp</span>  CpPrint
+<span class="ln"> 833</span>  <span class="l">CpSame:</span>
+<span class="ln"> 834</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> msgPinSame
+<span class="ln"> 835</span>      <span class="k">jmp</span>  CpPrint
+<span class="ln"> 836</span>  <span class="l">CpNoMatch:</span>
+<span class="ln"> 837</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> msgPinNoMatch
+<span class="ln"> 838</span>  <span class="l">CpPrint:</span>
+<span class="ln"> 839</span>      <span class="k">call</span> WriteString
+<span class="ln"> 840</span>      <span class="k">call</span> Crlf
+<span class="ln"> 841</span>  
+<span class="ln"> 842</span>      <span class="k">pop</span>  esi
+<span class="ln"> 843</span>      <span class="k">pop</span>  edx
+<span class="ln"> 844</span>      <span class="k">pop</span>  ebx
+<span class="ln"> 845</span>      <span class="k">pop</span>  eax
+<span class="ln"> 846</span>      <span class="k">ret</span>
+<span class="ln"> 847</span>  ChangePin <span class="d">ENDP</span>
+<span class="ln"> 848</span>  
+<span class="ln"> 849</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln"> 850</span>  <span class="c">; LogTransaction</span>
+<span class="ln"> 851</span>  <span class="c">; Appends one entry to the session log (two parallel arrays).</span>
+<span class="ln"> 852</span>  <span class="c">; Receives: AL = type (&#x27;D&#x27;, &#x27;W&#x27; or &#x27;P&#x27;), EBX = amount</span>
+<span class="ln"> 853</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln"> 854</span>  LogTransaction <span class="d">PROC</span>
+<span class="ln"> 855</span>      <span class="k">push</span> edx
+<span class="ln"> 856</span>      <span class="k">push</span> esi
+<span class="ln"> 857</span>  
+<span class="ln"> 858</span>      <span class="k">mov</span>  esi, txCount           <span class="c">; next free slot</span>
+<span class="ln"> 859</span>      <span class="k">cmp</span>  esi, MAX_TX
+<span class="ln"> 860</span>      <span class="k">jae</span>  LogIsFull              <span class="c">; log full -&gt; do not write past it</span>
+<span class="ln"> 861</span>  
+<span class="ln"> 862</span>      <span class="k">mov</span>  txType[esi], al                        <span class="c">; BYTE array: offset = i</span>
+<span class="ln"> 863</span>      <span class="k">mov</span>  txAmount[esi * <span class="d">TYPE</span> txAmount], ebx     <span class="c">; DWORD array: i * 4</span>
+<span class="ln"> 864</span>      <span class="k">inc</span>  txCount
+<span class="ln"> 865</span>      <span class="k">jmp</span>  LogDone
+<span class="ln"> 866</span>  
+<span class="ln"> 867</span>  <span class="l">LogIsFull:</span>
+<span class="ln"> 868</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> msgLogFull
+<span class="ln"> 869</span>      <span class="k">call</span> WriteString
+<span class="ln"> 870</span>      <span class="k">call</span> Crlf
+<span class="ln"> 871</span>  <span class="l">LogDone:</span>
+<span class="ln"> 872</span>      <span class="k">pop</span>  esi
+<span class="ln"> 873</span>      <span class="k">pop</span>  edx
+<span class="ln"> 874</span>      <span class="k">ret</span>
+<span class="ln"> 875</span>  LogTransaction <span class="d">ENDP</span>
+<span class="ln"> 876</span>  
+<span class="ln"> 877</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln"> 878</span>  <span class="c">; ShowTxLine</span>
+<span class="ln"> 879</span>  <span class="c">; Prints one line of the session log, e.g. &quot;2. Withdrawal  Rs. 1500&quot;</span>
+<span class="ln"> 880</span>  <span class="c">; Receives: ESI = log index, EBX = line number to print</span>
+<span class="ln"> 881</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln"> 882</span>  ShowTxLine <span class="d">PROC</span>
+<span class="ln"> 883</span>      <span class="k">push</span> eax
+<span class="ln"> 884</span>      <span class="k">push</span> edx
+<span class="ln"> 885</span>  
+<span class="ln"> 886</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> sumDot
+<span class="ln"> 887</span>      <span class="k">mov</span>  eax, ebx
+<span class="ln"> 888</span>      <span class="k">call</span> WriteDec               <span class="c">; &quot;2&quot;</span>
+<span class="ln"> 889</span>      <span class="k">call</span> WriteString            <span class="c">; &quot;. &quot;</span>
+<span class="ln"> 890</span>  
+<span class="ln"> 891</span>      <span class="k">mov</span>  al, txType[esi]
+<span class="ln"> 892</span>      <span class="k">cmp</span>  al, &#x27;D&#x27;
+<span class="ln"> 893</span>      <span class="k">je</span>   TxDeposit
+<span class="ln"> 894</span>      <span class="k">cmp</span>  al, &#x27;W&#x27;
+<span class="ln"> 895</span>      <span class="k">je</span>   TxWithdraw
+<span class="ln"> 896</span>  
+<span class="ln"> 897</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> lblPin     <span class="c">; &#x27;P&#x27; -&gt; no amount to print</span>
+<span class="ln"> 898</span>      <span class="k">call</span> WriteString
+<span class="ln"> 899</span>      <span class="k">jmp</span>  TxEnd
+<span class="ln"> 900</span>  
+<span class="ln"> 901</span>  <span class="l">TxDeposit:</span>
+<span class="ln"> 902</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> lblDeposit
+<span class="ln"> 903</span>      <span class="k">jmp</span>  TxAmountOut
+<span class="ln"> 904</span>  <span class="l">TxWithdraw:</span>
+<span class="ln"> 905</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> lblWithdraw
+<span class="ln"> 906</span>  <span class="l">TxAmountOut:</span>
+<span class="ln"> 907</span>      <span class="k">call</span> WriteString
+<span class="ln"> 908</span>      <span class="k">mov</span>  eax, txAmount[esi * <span class="d">TYPE</span> txAmount]
+<span class="ln"> 909</span>      <span class="k">call</span> WriteDec
+<span class="ln"> 910</span>  <span class="l">TxEnd:</span>
+<span class="ln"> 911</span>      <span class="k">call</span> Crlf
+<span class="ln"> 912</span>  
+<span class="ln"> 913</span>      <span class="k">pop</span>  edx
+<span class="ln"> 914</span>      <span class="k">pop</span>  eax
+<span class="ln"> 915</span>      <span class="k">ret</span>
+<span class="ln"> 916</span>  ShowTxLine <span class="d">ENDP</span>
+<span class="ln"> 917</span>  
+<span class="ln"> 918</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln"> 919</span>  <span class="c">; SessionSummary   (Menu option 5)</span>
+<span class="ln"> 920</span>  <span class="c">; Lists every logged transaction with a LOOP, shows totals and the</span>
+<span class="ln"> 921</span>  <span class="c">; signed net change, then offers to log out / switch account.</span>
+<span class="ln"> 922</span>  <span class="c">; Returns: EAX = 1 if the user pressed L (switch), otherwise 0</span>
+<span class="ln"> 923</span>  <span class="c">;---------------------------------------------------------------------</span>
+<span class="ln"> 924</span>  SessionSummary <span class="d">PROC</span>
+<span class="ln"> 925</span>      <span class="k">push</span> ebx
+<span class="ln"> 926</span>      <span class="k">push</span> ecx
+<span class="ln"> 927</span>      <span class="k">push</span> edx
+<span class="ln"> 928</span>      <span class="k">push</span> esi
+<span class="ln"> 929</span>  
+<span class="ln"> 930</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> sumHead
+<span class="ln"> 931</span>      <span class="k">call</span> WriteString
+<span class="ln"> 932</span>      <span class="k">call</span> Crlf
+<span class="ln"> 933</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> sumCount
+<span class="ln"> 934</span>      <span class="k">call</span> WriteString
+<span class="ln"> 935</span>      <span class="k">mov</span>  eax, txCount
+<span class="ln"> 936</span>      <span class="k">call</span> WriteDec
+<span class="ln"> 937</span>      <span class="k">call</span> Crlf
+<span class="ln"> 938</span>  
+<span class="ln"> 939</span>      <span class="k">mov</span>  ecx, txCount           <span class="c">; loop once per logged transaction</span>
+<span class="ln"> 940</span>      <span class="k">jecxz</span> SumNoTx               <span class="c">; ECX = 0 -&gt; skip the loop entirely</span>
+<span class="ln"> 941</span>      <span class="k">mov</span>  esi, 0                 <span class="c">; log index</span>
+<span class="ln"> 942</span>      <span class="k">mov</span>  ebx, 1                 <span class="c">; line number shown to the user</span>
+<span class="ln"> 943</span>  <span class="l">SumLoop:</span>
+<span class="ln"> 944</span>      <span class="k">call</span> ShowTxLine
+<span class="ln"> 945</span>      <span class="k">inc</span>  esi
+<span class="ln"> 946</span>      <span class="k">inc</span>  ebx
+<span class="ln"> 947</span>      <span class="k">loop</span> SumLoop
+<span class="ln"> 948</span>      <span class="k">jmp</span>  SumTotals
+<span class="ln"> 949</span>  
+<span class="ln"> 950</span>  <span class="l">SumNoTx:</span>
+<span class="ln"> 951</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> sumNone
+<span class="ln"> 952</span>      <span class="k">call</span> WriteString
+<span class="ln"> 953</span>      <span class="k">call</span> Crlf
+<span class="ln"> 954</span>  
+<span class="ln"> 955</span>  <span class="l">SumTotals:</span>
+<span class="ln"> 956</span>      <span class="k">call</span> Crlf
+<span class="ln"> 957</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> sumTotDep
+<span class="ln"> 958</span>      <span class="k">call</span> WriteString
+<span class="ln"> 959</span>      <span class="k">mov</span>  eax, totalDep
+<span class="ln"> 960</span>      <span class="k">call</span> WriteDec
+<span class="ln"> 961</span>      <span class="k">call</span> Crlf
+<span class="ln"> 962</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> sumTotWdr
+<span class="ln"> 963</span>      <span class="k">call</span> WriteString
+<span class="ln"> 964</span>      <span class="k">mov</span>  eax, totalWdr
+<span class="ln"> 965</span>      <span class="k">call</span> WriteDec
+<span class="ln"> 966</span>      <span class="k">call</span> Crlf
+<span class="ln"> 967</span>  
+<span class="ln"> 968</span>      <span class="c">; Signed net change = deposits - withdrawals (can be negative)</span>
+<span class="ln"> 969</span>      <span class="k">mov</span>  eax, totalDep
+<span class="ln"> 970</span>      <span class="k">sub</span>  eax, totalWdr
+<span class="ln"> 971</span>      <span class="k">mov</span>  netChange, eax
+<span class="ln"> 972</span>      <span class="k">cmp</span>  eax, 0
+<span class="ln"> 973</span>      <span class="k">jl</span>   NetNegative            <span class="c">; signed less-than -&gt; loss</span>
+<span class="ln"> 974</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> sumNetPlus
+<span class="ln"> 975</span>      <span class="k">jmp</span>  NetPrint
+<span class="ln"> 976</span>  <span class="l">NetNegative:</span>
+<span class="ln"> 977</span>      <span class="k">neg</span>  eax                    <span class="c">; two&#x27;s complement -&gt; positive size</span>
+<span class="ln"> 978</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> sumNetMinus
+<span class="ln"> 979</span>  <span class="l">NetPrint:</span>
+<span class="ln"> 980</span>      <span class="k">call</span> WriteString
+<span class="ln"> 981</span>      <span class="k">call</span> WriteDec
+<span class="ln"> 982</span>      <span class="k">call</span> Crlf
+<span class="ln"> 983</span>      <span class="k">call</span> ShowBalance
+<span class="ln"> 984</span>  
+<span class="ln"> 985</span>      <span class="c">; Offer to switch account</span>
+<span class="ln"> 986</span>      <span class="k">call</span> Crlf
+<span class="ln"> 987</span>      <span class="k">mov</span>  edx, <span class="d">OFFSET</span> promptSwitch
+<span class="ln"> 988</span>      <span class="k">call</span> WriteString
+<span class="ln"> 989</span>      <span class="k">call</span> ReadChar               <span class="c">; AL = key</span>
+<span class="ln"> 990</span>      <span class="k">call</span> WriteChar
+<span class="ln"> 991</span>      <span class="k">call</span> Crlf
+<span class="ln"> 992</span>      <span class="k">or</span>   al, 00100000b          <span class="c">; set bit 5 -&gt; &#x27;L&#x27; becomes &#x27;l&#x27;</span>
+<span class="ln"> 993</span>      <span class="k">cmp</span>  al, &#x27;l&#x27;
+<span class="ln"> 994</span>      <span class="k">je</span>   SumSwitch
+<span class="ln"> 995</span>      <span class="k">mov</span>  eax, 0                 <span class="c">; stay logged in</span>
+<span class="ln"> 996</span>      <span class="k">jmp</span>  SumDone
+<span class="ln"> 997</span>  <span class="l">SumSwitch:</span>
+<span class="ln"> 998</span>      <span class="k">mov</span>  eax, 1                 <span class="c">; log out / switch account</span>
+<span class="ln"> 999</span>  <span class="l">SumDone:</span>
+<span class="ln">1000</span>      <span class="k">pop</span>  esi
+<span class="ln">1001</span>      <span class="k">pop</span>  edx
+<span class="ln">1002</span>      <span class="k">pop</span>  ecx
+<span class="ln">1003</span>      <span class="k">pop</span>  ebx
+<span class="ln">1004</span>      <span class="k">ret</span>
+<span class="ln">1005</span>  SessionSummary <span class="d">ENDP</span>
+<span class="ln">1006</span>  
+<span class="ln">1007</span>  <span class="d">END</span> main
+<span class="ln">1008</span>  </pre></section>
+<section id="git"><h2>Git steps</h2><p>Repository: https://github.com/rajarkhaleel-cmyk/mini-atm-.git</p>
+<p>Run these in <strong>Git Bash</strong> or the Visual Studio <strong>Developer PowerShell</strong>, inside the folder that holds <code>MiniATM.asm</code> and the other project files.</p>
+<h2>1. One-time setup (each member, on their own PC)</h2>
+<pre><code class="language-bash">git config --global user.name  &quot;Your Name&quot;
+git config --global user.email &quot;your-github-email@example.com&quot;
+</code></pre>
+<h2>2. First push (from the folder with the project files)</h2>
+<pre><code class="language-bash">cd path/to/mini-atm
+git init
+git branch -M main
+git add .                       # all project files (.gitignore skips build output)
+git status                      # check that only these files are staged
+git commit -m &quot;Add Mini ATM System in MASM with Irvine32&quot;
+git remote add origin https://github.com/rajarkhaleel-cmyk/mini-atm-.git
+git push -u origin main
+</code></pre>
+<p>If GitHub asks for a password, use a <strong>Personal Access Token</strong> (GitHub &gt; Settings &gt; Developer settings &gt; Personal access tokens), or sign in through the browser window Git for Windows opens.</p>
+<h3>If the push is rejected because the repo already has a README or licence</h3>
+<pre><code class="language-bash">git pull origin main --allow-unrelated-histories
+# fix any conflict in README.md if Git reports one, then:
+git add README.md
+git commit -m &quot;Merge GitHub README with project files&quot;
+git push -u origin main
+</code></pre>
+<h2>3. Second member: get the project</h2>
+<pre><code class="language-bash">git clone https://github.com/rajarkhaleel-cmyk/mini-atm-.git
+cd mini-atm-
+</code></pre>
+<p>The repo owner adds the other member under <strong>Settings &gt; Collaborators</strong> so both can push.</p>
+<h2>4. Everyday changes (both members)</h2>
+<pre><code class="language-bash">git pull                         # get the partner's latest work first
+# ...edit MiniATM.asm in Visual Studio, build, test...
+git add MiniATM.asm
+git commit -m &quot;Short description of the change&quot;
+git push
+</code></pre>
+<p>Commit under your own name for the procedures you own (see the work division in README.md), so the history shows both members' contributions.</p></section>
+</main>
+<footer class="wrap">Mini ATM System · Khaleel Ahmed &amp; Abdullah Khan · <a href="https://github.com/rajarkhaleel-cmyk/mini-atm-">github.com/rajarkhaleel-cmyk/mini-atm-</a></footer>
+</body></html>

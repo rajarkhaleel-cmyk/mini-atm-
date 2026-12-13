@@ -1,0 +1,12 @@
+# Visual Studio build output and user files
+.vs/
+Debug/
+Release/
+x64/
+*.obj
+*.ilk
+*.pdb
+*.exe
+*.lst
+*.user
+*.suo
